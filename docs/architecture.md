@@ -825,6 +825,39 @@ the text flow so the body sets identically to an offprint without them.
 rather than by importing `pdfs.py` or having `pdfs.py` write into another
 tool's files, so either can be run, re-run or deleted without the other.
 
+## Serving
+
+`build/serve.py` writes the web server's configuration (a Caddyfile) from
+`content/redirects.json` and `content/`. The redirect map stays the single
+source of truth; the server config is regenerated from it, never edited.
+
+**One canonical address per article.** Every old address answers with a 301
+and never with a page, so link resolvers, Crossref, Scholar and crawlers
+cannot find two copies of the same article and guess between them:
+
+| request | answer |
+|---|---|
+| a path in the map, on any of the 35 journal hosts | 301 to its page |
+| any other path on an old issue host | 301 to that host's issue page |
+| any other path on the apex that is not a page of the site | 301 home (the map's apex fallback) |
+| `journal.fibreculture.org` / `fibreculture.org/journal/` article | 301 to its paper — `extract.match_old_article`, the same matcher the archive's own links use |
+| …an issue index, its abstracts or editorial page | 301 to `/issues/N/` |
+| …anything else on the pre-2008 domain | 301 to its preserved copy under `/history/fibreculture.org/` |
+
+`/history/` serves the rescued pre-2008 site as it was, with `X-Robots-Tag:
+noindex, nofollow`, and is in no sitemap: history to browse, never a second
+publisher. It MUST NOT serve `main/` (a PHP CMS whose `configuration.php` holds
+credentials), `test/`, or `X.htaccess`.
+
+Matching rules, from `proofs/caddy-path-matching.py`, which killed a first
+version: one site block per host, with the map on `{path}` alone, because
+Caddy's `{host}` is not lower-cased; every target percent-encoded, because Caddy
+writes a `redir` target verbatim and a raw `’` went out as raw UTF-8 bytes in
+`Location`; each key with and without its trailing slash.
+
+`tests/test_serve.py` starts a real Caddy on the generated config and requests
+every old URL in the map, so what it asserts is what a citation receives.
+
 ## Non-goals (deliberately excluded for now)
 
 Author pages, tag and category indexes: WordPress-generated, reconstructible

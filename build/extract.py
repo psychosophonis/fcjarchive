@@ -592,11 +592,70 @@ def schemeless_external(href: str) -> str | None:
     return "https://" + re.split(r'%22|%0[dDaA]|["\s]', href)[0]
 
 
+# Letters NFKD does not decompose to ASCII. Without this "Prøitz" folded to
+# "pritz" and never matched the old `issue6_proitz.html`.
+_TRANSLIT = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "œ": "oe",
+                           "Œ": "OE", "ß": "ss", "ł": "l", "Ł": "L", "đ": "d",
+                           "Đ": "D", "þ": "th", "Þ": "Th", "ı": "i"})
+
+
 def _fold(name: str) -> str:
     """`Kücklich` -> `kucklich`: compare surnames as the old URLs spelled them."""
     import unicodedata
-    plain = unicodedata.normalize("NFKD", name)
+    plain = unicodedata.normalize("NFKD", name.translate(_TRANSLIT))
     return "".join(c for c in plain if c.isalpha() and c.isascii()).lower()
+
+
+def surname_keys(authors: list[str]) -> set[str]:
+    """Every way an old URL wrote these authors.
+
+    The ONE definition, used by `extract` (links inside the archive) and by
+    `serve` (the legacy site's own URLs), which once each had their own and
+    disagreed. Observed shapes: surname (`kucklich`); surname with particle
+    (`depeuter`); given name (`donghoo` for Dong-Hoo Lee); two or three authors
+    run together in EITHER order (`vanni_tari` for Tarì and Vanni).
+    """
+    from itertools import permutations
+    names = [a for a in authors if a and a.split()]
+    last = [_fold(n.split()[-1]) for n in names]
+    full = [_fold(" ".join(n.split()[1:])) or _fold(n) for n in names]
+    given = [_fold(n.split()[0]) for n in names if len(n.split()) > 1]
+    keys = set(last) | set(full) | {g for g in given if len(g) >= 4}
+    if 1 < len(names) <= 3:
+        for order in permutations(range(len(names))):
+            keys.add("".join(last[i] for i in order))
+            keys.add("".join(full[i] for i in order))
+    return keys
+
+
+def match_old_article(issue: str, name: str, index: dict) -> list:
+    """The paper an old `issueN_<name>.html` meant, as a one-item list — or [].
+
+    `index` is (issue, key) -> [papers], built with `surname_keys`. Exact first.
+    Then, because the old site misspelled its own authors (`buiana`, `dzekian`),
+    a fuzzy match — but only within the paper's own issue, only at a ratio of
+    0.8 or better, and only when it is at least 0.1 ahead of every other
+    candidate. An ambiguous name gets no answer rather than a guess.
+    """
+    import difflib
+    name = re.sub(r"_?et_?al$", "", _fold(name.replace("_et_al", "")))
+    hits = index.get((issue, name), [])
+    if len(hits) == 1:
+        return hits
+    if hits or len(name) < 5:
+        return []
+    scored = {}
+    for (iss, key), papers in index.items():
+        if iss != issue or len(papers) != 1:
+            continue
+        r = difflib.SequenceMatcher(None, name, key).ratio()
+        pid = id(papers[0]) if not isinstance(papers[0], str) else papers[0]
+        if r > scored.get(pid, (0, None))[0]:
+            scored[pid] = (r, papers[0])
+    ranked = sorted(scored.values(), key=lambda x: -x[0])
+    if ranked and ranked[0][0] >= 0.8 and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= 0.1):
+        return [ranked[0][1]]
+    return []
 
 
 _SURNAME_INDEX: dict[int, dict] = {}
@@ -612,13 +671,7 @@ def _by_issue_and_surname(man: inventory.Manifest) -> dict:
         for p in man.papers.values():
             names = (markdown.authors(inventory.read(p.source))
                      or list(EDITORIAL_AUTHORS.get(p.fcj_id, ())))
-            last = [_fold(n.split()[-1]) for n in names if n.split()]
-            # "Greig de Peuter": the old URLs keep the particle (`depeuter`).
-            full = [_fold(" ".join(n.split()[1:])) or _fold(n) for n in names if n.split()]
-            keys = set(last) | set(full)
-            if len(names) > 1:
-                keys |= {"".join(last), "".join(full)}
-            for k in keys:
+            for k in surname_keys(names):
                 idx.setdefault((str(p.issue), k), []).append(p)
         _SURNAME_INDEX[id(man)] = idx
     return _SURNAME_INDEX[id(man)]
@@ -687,7 +740,7 @@ def make_rewriter(man: inventory.Manifest, host: str, static_root: str,
         m = OLD_ARTICLE.search(path)
         if not m:
             return None
-        hits = _by_issue_and_surname(man).get((str(int(m.group(1))), _fold(m.group(2))), [])
+        hits = match_old_article(str(int(m.group(1))), m.group(2), _by_issue_and_surname(man))
         if len(hits) != 1:
             return None                                       # ambiguous: no guess
         # Never the file being written. FCJ-057 EMBEDS three of its own old

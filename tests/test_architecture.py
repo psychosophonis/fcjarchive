@@ -51,6 +51,9 @@ ALLOWED = {
     # being reproducible offline.
     "recover.py": set(),
     "pdfs.py": {"extract"},
+    # The web server's config, from the redirect map and content/. Imports
+    # `extract` only for the format contract, like pdfs.py; never the mirror.
+    "serve.py": {"extract"},
     "generate.py": {"extract", "markdown"},
 }
 

@@ -781,6 +781,45 @@ class TestSchemelessExternalLinks(unittest.TestCase):
         self.assertEqual(extract._fold("Kücklich"), "kucklich")
         self.assertEqual(extract._fold("de Peuter"), "depeuter")
         self.assertEqual(extract._fold("Dyer-Witheford"), "dyerwitheford")
+        # NFKD leaves ø whole; without transliteration this was "pritz".
+        self.assertEqual(extract._fold("Prøitz"), "proitz")
+
+
+class TestMatchingAnOldArticleAddress(unittest.TestCase):
+    """`issueN_<name>.html` -> its paper: one matcher, shared by extract and serve."""
+
+    def setUp(self):
+        papers = {"buiani": ["Roberta Buiani"], "tari_vanni": ["Marcello Tarì", "Ilaria Vanni"],
+                  "lee": ["Dong-Hoo Lee"], "proitz": ["Lin Prøitz"],
+                  "dziekan": ["Vince Dziekan"], "dixon": ["Steve Dixon"]}
+        self.index = {}
+        for pid, authors in papers.items():
+            for k in extract.surname_keys(authors):
+                self.index.setdefault(("6", k), []).append(pid)
+
+    def match(self, name):
+        return extract.match_old_article("6", name, self.index)
+
+    def test_the_shapes_the_old_site_used(self):
+        self.assertEqual(self.match("vanni_tari"), ["tari_vanni"])   # authors in the other order
+        self.assertEqual(self.match("donghoo"), ["lee"])             # a given name
+        self.assertEqual(self.match("proitz"), ["proitz"])           # a letter NFKD cannot fold
+        self.assertEqual(self.match("buiani_et_al"), ["buiani"])     # "et al."
+
+    def test_the_old_sites_misspellings_match_their_author(self):
+        self.assertEqual(self.match("buiana"), ["buiani"])
+        self.assertEqual(self.match("dzekian"), ["dziekan"])
+
+    def test_a_name_close_to_two_authors_is_refused_not_guessed(self):
+        """`dixen` is equally close to Dixon and Dixan. A fuzzy match that is
+        not clearly ahead of the next candidate must get no answer."""
+        for k in extract.surname_keys(["Steve Dixan"]):
+            self.index.setdefault(("6", k), []).append("dixan")
+        self.assertEqual(self.match("dixen"), [])
+        self.assertEqual(self.match("zzzzzz"), [])
+
+    def test_a_match_never_crosses_into_another_issue(self):
+        self.assertEqual(extract.match_old_article("7", "buiani", self.index), [])
 
 
 @needs_content
