@@ -140,8 +140,12 @@ class TestTheServedArchive(unittest.TestCase):
         # an issue -> the issue
         self.assertEqual(self.get("journal.fibreculture.org", "/issue7/")[:2],
                          (301, self.origin + "/issues/7/"))
-        # the home page -> the archive
-        self.assertEqual(self.get("fibreculture.org", "/")[:2], (301, self.origin + "/"))
+        # the network's address -> its historical home page; the journal's
+        # old host -> the journal
+        for host in ("fibreculture.org", "www.fibreculture.org"):
+            self.assertEqual(self.get(host, "/")[:2],
+                             (301, self.origin + "/history/fibreculture.org/"), host)
+        self.assertEqual(self.get("journal.fibreculture.org", "/")[:2], (301, self.origin + "/"))
         # anything else -> its preserved copy, never served at the old address
         status, loc, _ = self.get("fibreculture.org", "/events.html")
         self.assertEqual((status, loc), (301, self.origin + "/history/fibreculture.org/events.html"))

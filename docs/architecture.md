@@ -855,6 +855,7 @@ cannot find two copies of the same article and guess between them:
 | `journal.fibreculture.org` / `fibreculture.org/journal/` article | 301 to its paper — `extract.match_old_article`, the same matcher the archive's own links use |
 | …an issue index, its abstracts or editorial page | 301 to `/issues/N/` |
 | …anything else on the pre-2008 domain | 301 to its preserved copy under `/history/fibreculture.org/` |
+| `fibreculture.org/` itself (and `www.`) | 301 to `/history/fibreculture.org/` — the network's own home page, restored from its last Wayback capture (2012). `journal.fibreculture.org/` goes to the journal's home: that host was the journal |
 
 `/history/` serves the rescued pre-2008 site as it was, with `X-Robots-Tag:
 noindex, nofollow`, and is in no sitemap: history to browse, never a second

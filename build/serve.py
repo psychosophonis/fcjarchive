@@ -223,7 +223,11 @@ def build(*, site_root: str, history_root: str | None, legacy_dir: str | None,
     journal_map = {p: enc(origin + t) for k, t in rules.items() for p in with_and_without_slash(k)}
     journal_map.update({p: enc(origin + "/") for p in ("/", "/index.html")})
     root_map = {"/journal" + p: t for p, t in journal_map.items()}
-    root_map.update({p: enc(origin + "/") for p in ("/", "/index.html")})
+    # fibreculture.org opens on the network's own historical home page (Mat,
+    # 2026-11-29) — the network was not the journal, and its address should
+    # land on its history. journal.fibreculture.org/ (above) still lands on the
+    # journal: that host WAS the journal.
+    root_map.update({p: enc(origin + "/history/fibreculture.org/") for p in ("/", "/index.html")})
     for host, entries, prefix in (("journal.fibreculture.org", journal_map, "/journal"),
                                   ("fibreculture.org", root_map, ""),
                                   ("www.fibreculture.org", root_map, "")):
