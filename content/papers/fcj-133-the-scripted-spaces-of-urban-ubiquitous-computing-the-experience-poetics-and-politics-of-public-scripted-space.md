@@ -4,7 +4,7 @@ title: "The Scripted Spaces of Urban Ubiquitous Computing: The experience, poeti
 authors:
   - Christian Ulrik Andersen
   - Søren Pold
-affiliation: "& Søren Pold Center for Digital Urban Living, Digital Aesthetics Research Center, Aarhus University"
+affiliation: Center for Digital Urban Living, Digital Aesthetics Research Center, Aarhus University
 issue: 19
 published: 2011-12-12
 journal: The Fibreculture Journal

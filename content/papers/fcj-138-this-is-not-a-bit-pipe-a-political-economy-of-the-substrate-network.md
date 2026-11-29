@@ -4,7 +4,7 @@ title: "This is not a Bit-Pipe: A Political Economy of the Substrate Network"
 authors:
   - Rachel O’Dwyer
   - Linda Doyle
-affiliation: and Linda Doyle Trinity College Dublin
+affiliation: Trinity College Dublin
 issue: 20
 published: 2012-06-18
 journal: The Fibreculture Journal

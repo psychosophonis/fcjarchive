@@ -2,9 +2,9 @@
 fcj_id: FCJ-076
 title: "Continuous Materiality: Through a Hierarchy of Computational Codes"
 authors:
-  - Kenneth J. Knoespe
+  - Kenneth J. Knoespel
   - Jichen Zhu
-affiliation: and Jichen Zhu Georgia Institute of Technology
+affiliation: Georgia Institute of Technology
 issue: 11
 published: 2008-11-12
 journal: The Fibreculture Journal

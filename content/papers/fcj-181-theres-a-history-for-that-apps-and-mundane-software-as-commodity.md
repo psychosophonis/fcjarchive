@@ -4,7 +4,7 @@ title: "There’s a History for That: Apps and Mundane Software as Commodity"
 authors:
   - Jeremy Wade Morris
   - Evan Elkins
-affiliation: and Evan Elkins University of Wisconsin-Madison
+affiliation: University of Wisconsin-Madison
 issue: 25
 published: 2015-10-01
 doi: 10.15307/fcj.25.181.2015

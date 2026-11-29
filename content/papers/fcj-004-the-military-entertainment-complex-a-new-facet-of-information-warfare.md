@@ -4,7 +4,7 @@ title: "The Military-Entertainment Complex: A New Facet of Information Warfare"
 authors:
   - Stephen Stockwell
   - Adam Muir
-affiliation: and Adam Muir Griffith University
+affiliation: Griffith University
 issue: 1
 published: 2003-11-05
 journal: The Fibreculture Journal

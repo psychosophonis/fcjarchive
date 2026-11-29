@@ -4,7 +4,7 @@ title: "Cultural planning and Chaos Theory in Cyberspace: some notes on a Digita
 authors:
   - Bob Hodge
   - Elaine Lally
-affiliation: and Elaine Lally University of Western Sydney
+affiliation: University of Western Sydney
 issue: 9
 published: 2006-12-04
 journal: The Fibreculture Journal

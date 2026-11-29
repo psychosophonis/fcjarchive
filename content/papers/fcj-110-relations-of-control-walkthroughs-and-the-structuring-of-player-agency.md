@@ -4,7 +4,7 @@ title: "Relations of Control: Walkthroughs and the Structuring of Player Agency"
 authors:
   - Daniel Ashton
   - James Newman
-affiliation: and James Newman, Bath Spa University
+affiliation: Bath Spa University
 issue: 16
 published: 2010-07-12
 journal: The Fibreculture Journal

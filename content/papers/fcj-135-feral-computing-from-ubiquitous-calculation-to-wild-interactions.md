@@ -4,7 +4,7 @@ title: "Feral Computing: From Ubiquitous Calculation to Wild Interactions"
 authors:
   - Matthew Fuller
   - Sónia Matos
-affiliation: and Sónia Matos Centre for Cultural Studies, Goldsmiths, University of London
+affiliation: Centre for Cultural Studies, Goldsmiths, University of London
 issue: 19
 published: 2011-12-16
 journal: The Fibreculture Journal

@@ -4,7 +4,7 @@ title: "An Algorithmic Agartha: Post-App Approaches to Synarchic Regulation"
 authors:
   - Dan Mellamphy
   - Nandita Biswas Mellamphy
-affiliation: and Nandita Biswas Mellamphy Western University, Canada
+affiliation: Western University, Canada
 issue: 25
 published: 2015-10-08
 doi: 10.15307/fcj.25.185.2015

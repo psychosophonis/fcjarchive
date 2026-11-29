@@ -6,7 +6,7 @@ authors:
   - Jeremy Morris
   - Michael Brendan Baker
   - Ariana Moscote Freire
-affiliation: Jeremy Morris, Michael Brendan Baker, Ariana Moscote Freire Department of Art History & Communication Studies, McGill University
+affiliation: Department of Art History & Communication Studies, McGill University
 issue: 13
 published: 2008-12-13
 journal: The Fibreculture Journal

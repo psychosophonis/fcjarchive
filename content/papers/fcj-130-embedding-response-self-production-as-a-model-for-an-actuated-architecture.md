@@ -4,7 +4,7 @@ title: "Embedding response: self production as a model for an actuated architect
 authors:
   - Mette Ramsgard Thomsen
   - Karin Bech
-affiliation: and Karin Bech CITA Centre for Information Technology and Architecture, Royal Academy of Fine Arts, Copenhagen
+affiliation: CITA Centre for Information Technology and Architecture, Royal Academy of Fine Arts, Copenhagen
 issue: 19
 published: 2011-12-09
 journal: The Fibreculture Journal

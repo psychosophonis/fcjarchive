@@ -506,6 +506,22 @@ def take_byline(md: str, names: list[str]) -> tuple[str, str]:
                 for full_name in names:
                     if plain.lower().startswith(full_name.lower()):
                         rest = plain[len(full_name):].strip(" ,.–—-")
+                        # And past the CO-AUTHORS. Splitting after the first
+                        # name only left "and Jichen Zhu Georgia Institute of
+                        # Technology" as FCJ-076's affiliation — 19 papers in
+                        # all. A byline that pairs each author with their own
+                        # institution ("Inst1 Name2, Inst2") is untouched: it
+                        # does not START with a co-author.
+                        others = [n for n in names if n != full_name]
+                        stripped = True
+                        while stripped:
+                            stripped = False
+                            after = re.sub(r"(?i)^(?:and|&)\s+", "", rest.lstrip(" ,"))
+                            for other in others:
+                                if after.lower().startswith(other.lower()):
+                                    rest = after[len(other):].strip(" ,.–—-")
+                                    stripped = True
+                                    break
                         if rest and AFFILIATION_HINT.search(rest):
                             affiliation = rest
                         break
@@ -990,6 +1006,18 @@ EDITORIAL_AUTHORS = {
     "FCJ-203": ("Petra Gemeinboeck", "Elena Knox", "Jill Bennett"),
     "FCJ-212": ("Armin Beverungen", "Florian Sprenger"),
 }
+
+# An author's name the journal's own metadata got wrong, corrected against the
+# original publication. Mat, 2026-11-29.
+#
+# FCJ-076: "Kenneth J. Knoespe" in both the WordPress `citation_author` and the
+# printed byline — the 2007 original, journal/issue11/issue11_knoespel_zhu.html
+# in the rescued pre-2008 site, prints "Knoespel", as does the old URL itself.
+# A migration error, not the author's name. Applied AFTER take_byline, which
+# finds the byline by the name as printed; only the front matter changes.
+AUTHOR_CORRECTIONS = {
+    "FCJ-076": {"Kenneth J. Knoespe": "Kenneth J. Knoespel"},
+}
 CORRECTIONS = [
     {
         "slug": "editorial-and-guidelines",
@@ -1397,6 +1425,8 @@ def write_content(man: inventory.Manifest, out_dir: str = CONTENT,
         if not names and paper.fcj_id in EDITORIAL_AUTHORS:
             names = list(EDITORIAL_AUTHORS[paper.fcj_id])
             report.authors_declared += 1
+        fixes = AUTHOR_CORRECTIONS.get(paper.fcj_id, {})
+        names = [fixes.get(n, n) for n in names]
         abstract, body = take_abstract(body)
         # A heading with no text is a styling hook the old theme left behind,
         # and it is the one piece of issue furniture that also reaches papers.

@@ -4,7 +4,7 @@ title: "Ouvert/Open: Common Utopias"
 authors:
   - Nathalie Casemajor Loustau
   - Heather Davis
-affiliation: and Heather Davis McGill University and Concordia University
+affiliation: McGill University and Concordia University
 issue: 20
 published: 2012-06-19
 journal: The Fibreculture Journal

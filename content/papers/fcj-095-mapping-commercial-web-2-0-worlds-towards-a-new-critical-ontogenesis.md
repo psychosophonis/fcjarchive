@@ -6,7 +6,7 @@ authors:
   - Fenwick McKelvey
   - Greg Elmer
   - Kenneth Werbin
-affiliation: Fenwick McKelvey, Greg Elmer, and Kenneth Werbin Infoscape Research Lab, Ryerson University
+affiliation: Infoscape Research Lab, Ryerson University
 issue: 14
 published: 2009-11-05
 journal: The Fibreculture Journal

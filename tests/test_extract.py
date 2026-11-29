@@ -785,6 +785,34 @@ class TestSchemelessExternalLinks(unittest.TestCase):
         self.assertEqual(extract._fold("Prøitz"), "proitz")
 
 
+@needs_content
+class TestBylinesAndAffiliations(unittest.TestCase):
+
+    def _meta(self, prefix):
+        name = next(n for n in os.listdir(os.path.join(CONTENT, "papers")) if n.startswith(prefix))
+        with open(os.path.join(CONTENT, "papers", name), encoding="utf-8") as fh:
+            return extract.parse_front_matter(fh.read())[0]
+
+    def test_fcj_076_carries_its_authors_real_name(self):
+        """The WordPress metadata and byline say "Knoespe"; the 2007 original
+        says "Knoespel". Corrected in extract.AUTHOR_CORRECTIONS."""
+        self.assertEqual(extract_list(self._meta("fcj-076").get("authors")),
+                         ["Kenneth J. Knoespel", "Jichen Zhu"])
+
+    def test_no_affiliation_begins_with_a_co_author(self):
+        """take_byline once split after the first author only, leaving "and
+        Jichen Zhu Georgia Institute of Technology" as an affiliation."""
+        bad = []
+        for name in sorted(os.listdir(os.path.join(CONTENT, "papers"))):
+            with open(os.path.join(CONTENT, "papers", name), encoding="utf-8") as fh:
+                meta = extract.parse_front_matter(fh.read())[0]
+            aff = str(meta.get("affiliation") or "")
+            authors = extract_list(meta.get("authors"))
+            if re.match(r"(?i)^(and|&)\s", aff) or any(aff.startswith(a) for a in authors[1:]):
+                bad.append((meta["fcj_id"], aff[:60]))
+        self.assertEqual(bad, [])
+
+
 class TestMatchingAnOldArticleAddress(unittest.TestCase):
     """`issueN_<name>.html` -> its paper: one matcher, shared by extract and serve."""
 
