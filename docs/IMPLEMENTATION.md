@@ -103,9 +103,11 @@ concerns mesh (permitted `absent`), and invariant 1 is enforced over both
 2. **13 old-domain URLs are citations, not assets.** `issue1/issue1_barnet.html`
    and the like are references to the journal's own pre-2008 articles, which
    are IN this archive. 11 of 13 map by issue plus surname; `stockwellmuir`
-   (two authors) and `kucklich` (an umlaut) do not. **Not fixed, because it is
-   an editorial decision**: these sit inside authors' reference lists, so
-   pointing them at the archive's own copies alters what an author wrote.
+   (two authors) and `kucklich` (an umlaut) do not. ~~Not fixed, because it is
+   an editorial decision~~ — **decided 2026-11-27 (Mat: fix all internal
+   links)**. Each now points at the archive's copy; only the href changes, the
+   author's text stays as printed. The surname match now handles both, and
+   particles (`depeuter_dyerwitheford`).
 3. **Nothing serves the redirect map.** `redirects.json` exists and every target
    is verified to exist, but a JSON file is not a redirect. It needs a
    CloudFront Function with a KeyValueStore (1,766 rules is past the inline
@@ -115,8 +117,9 @@ concerns mesh (permitted `absent`), and invariant 1 is enforced over both
    back to the Markdown archive.
 5. **198 domains on 61 apex-only pages are untestable** by the twin-diff, since
    those pages have no clean copy. None are published; see fcj-problems.md P3.
-6. **Transitive supplementary material.** 14 of FCJ-062's 53 dynmed files are
-   adopted; files linked from *those* pages are not followed.
+6. ~~**Transitive supplementary material.**~~ — resolved 2026-11-27: a dynmed
+   work is adopted whole when any of its pages is linked, so FCJ-062's
+   interactive piece arrives complete.
 7. ~~**FCJ-203 and FCJ-212 have no recorded authors**~~ — resolved
    2026-11-27. They are peer-reviewed issue editorials; their posts carry
    `issueeditor` rather than `dccreator`, and that list includes the managing

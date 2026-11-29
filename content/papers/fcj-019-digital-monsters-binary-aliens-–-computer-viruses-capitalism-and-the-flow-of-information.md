@@ -297,7 +297,7 @@ Lupton, Deborah. “Panic Computing: The Viral Metaphor and Computer Technology�
 
 Lyotard, Jean-Francois. La Condition Postmoderne (Paris: Minuit, 1979).
 
-Marshall, Jon. ‘Internet Politics in an Information Economy’, Fibreculture Journal, Issue 1, (2003), [https://journal.fibreculture.org/issue1/issue1_marshall.html](https://journal.fibreculture.org/issue1/issue1_marshall.html).
+Marshall, Jon. ‘Internet Politics in an Information Economy’, Fibreculture Journal, Issue 1, (2003), [https://journal.fibreculture.org/issue1/issue1_marshall.html](../papers/fcj-003.md).
 
 Martin, Emily. Flexible Bodies. The Role of Immunity in American Culture from the Days of Polio to the Age of AIDS (Boston: Beacon Press, 1994).
 

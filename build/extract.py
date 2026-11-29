@@ -64,6 +64,8 @@ class ExtractReport:
     page_assets: int = 0
     recovered_media: int = 0
     dropped_links: int = 0
+    adopted_media: int = 0
+    dropped: list = None           # (file, url) — written to data/dropped-links.txt
     journal_kept: bool = False
     pages_missing: list = None
     pruned: list[str] = None
@@ -71,6 +73,8 @@ class ExtractReport:
     def __post_init__(self):
         if self.without_authors is None:
             self.without_authors = []
+        if self.dropped is None:
+            self.dropped = []
         if self.pruned is None:
             self.pruned = []
         if self.pages_missing is None:
@@ -520,9 +524,128 @@ def take_byline(md: str, names: list[str]) -> tuple[str, str]:
 # url rewriting into archive paths
 
 
+# ---------------------------------------------------------------------------
+# Resolving links the mirror cannot answer directly
+#
+# A first build dropped 159 internal links in 33 files, and 31 more still
+# pointed at the dead pre-2008 domain. Almost none were lost material: they
+# were files the archive holds under another address, external links missing
+# their scheme, or the journal's own articles cited by an old URL. The chain in
+# `make_rewriter` tries each of the resolutions below in turn, and only what
+# survives all of them is dropped — and recorded, in `data/dropped-links.txt`.
+
+# The four Mesh posts the archive does not publish. Each was checked on
+# 2026-11-27 to have a captured 200 in the Wayback Machine; linking the
+# snapshot is the honest alternative to a link that goes nowhere. Declared
+# rather than looked up, because extraction must stay reproducible offline.
+WAYBACK_LINKS = {
+    f"https://mesh.fibreculturejournal.org/{slug}/":
+        f"https://web.archive.org/web/{stamp}/https://mesh.fibreculturejournal.org/{slug}/"
+    for slug, stamp in (
+        ("cyber-safety-what-are-we-actually-talking-about", "20140309175058"),
+        ("inflexions-no-5", "20130312150920"),
+        ("mon-sept-24th-trolling-utopia-an-fcj-launch-and-workshop", "20130312150855"),
+        ("why-experiment-a-critical-analysis-of-the-values-behind-digital-"
+         "scholarly-publishing", "20130312150902"),
+    )
+}
+# The journal on its pre-2008 domain, and under `fibreculture.org/journal/`.
+# `www.fibreculture.org` itself is the Fibreculture NETWORK, not the journal,
+# and stays an ordinary external link.
+# The call for papers the three Mesh rejoinders point readers to ("the
+# forthcoming 'Trolls CFP'", 2012). A category listing the archive does not
+# publish; the first capture that carries the Trolls call is October 2012 —
+# the earlier captures predate it, so the date matters, not just the page.
+WAYBACK_LINKS["https://fibreculturejournal.org/category/cfp/"] = (
+    "https://web.archive.org/web/20121009044518/http://fibreculturejournal.org/category/cfp/")
+OLD_DOMAINS = ("journal.fibreculture.org", "fibreculture.org")
+DEAD_JOURNAL_DOMAIN = "journal.fibreculture.org"
+# `www.wired.com/2014/…` written with no scheme, so a browser — and this
+# rewriter — read it as a path on the journal's own host. Damage of the same
+# kind as `httpss://`: the authors' intent is unambiguous.
+SCHEMELESS = re.compile(r"^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,6})(?=[/?#]|$)", re.I)
+NOT_A_TLD = {"html", "htm", "php", "asp", "aspx", "jpg", "jpeg", "png", "gif",
+             "pdf", "epub", "mp3", "mp4", "mov", "doc", "docx", "zip", "swf",
+             "txt", "xml", "css", "js"}
+# `issue15_amerika.html`, `issue3/issue3_roe.html`: the journal's own pre-2008
+# articles, cited by their old address. All are in the archive.
+# Two shapes: `issue15_amerika.html` and `issue5/kucklich.html`. A trailing
+# digit is a part of a multi-page article (`issue9/genosko2.html`), and two
+# authors are run together, with or without `_` (`depeuter_dyerwitheford`).
+OLD_ARTICLE = re.compile(r"(?:^|/)issue(\d{1,2})(?:/(?:issue\d{1,2}_)?|_)([a-z_]+?)\d*\.html?$", re.I)
+FCJ_ID_IN_PATH = re.compile(r"(?:^|/)fcj(mesh)?-?0*(\d{1,3})(?=[-/.]|$)", re.I)
+# Where WordPress kept AUTHOR content, as against the theme's furniture.
+AUTHOR_CONTENT = re.compile(r"(?:^|/)(?:wp-content/(?:dynmed|pdfs|ePubs|mediaext)|files)/", re.I)
+DYNMED_WORK = re.compile(r"^(.*?/wp-content/dynmed/[^/]+)/")
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp")
+
+
+def schemeless_external(href: str) -> str | None:
+    """`https://` + `href` if it is an external address written without one."""
+    if re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I) or href.startswith(("/", ".", "#", "?")):
+        return None
+    m = SCHEMELESS.match(href)
+    if not m or m.group(1).lower() in NOT_A_TLD or SITE in href.split("/")[0]:
+        return None
+    # Cut what a Word paste left behind: `…/897%22%20%5Cl%20%22_blank`, and a
+    # second address run on after a carriage return.
+    return "https://" + re.split(r'%22|%0[dDaA]|["\s]', href)[0]
+
+
+def _fold(name: str) -> str:
+    """`Kücklich` -> `kucklich`: compare surnames as the old URLs spelled them."""
+    import unicodedata
+    plain = unicodedata.normalize("NFKD", name)
+    return "".join(c for c in plain if c.isalpha() and c.isascii()).lower()
+
+
+_SURNAME_INDEX: dict[int, dict] = {}
+_STEM_INDEX: dict[str, dict] = {}
+
+
+def _by_issue_and_surname(man: inventory.Manifest) -> dict:
+    """(issue, surname) -> [papers]. Multi-author papers also answer to their
+    surnames run together, which is how the old URLs wrote them
+    (`issue1_stockwellmuir.html`)."""
+    if id(man) not in _SURNAME_INDEX:
+        idx: dict = {}
+        for p in man.papers.values():
+            names = (markdown.authors(inventory.read(p.source))
+                     or list(EDITORIAL_AUTHORS.get(p.fcj_id, ())))
+            last = [_fold(n.split()[-1]) for n in names if n.split()]
+            # "Greig de Peuter": the old URLs keep the particle (`depeuter`).
+            full = [_fold(" ".join(n.split()[1:])) or _fold(n) for n in names if n.split()]
+            keys = set(last) | set(full)
+            if len(names) > 1:
+                keys |= {"".join(last), "".join(full)}
+            for k in keys:
+                idx.setdefault((str(p.issue), k), []).append(p)
+        _SURNAME_INDEX[id(man)] = idx
+    return _SURNAME_INDEX[id(man)]
+
+
+def _images_by_stem(static_root: str) -> dict:
+    """(host, lower-case filename stem) -> [paths], for WordPress uploads."""
+    if static_root not in _STEM_INDEX:
+        idx: dict = {}
+        for host in os.listdir(static_root):
+            base = os.path.join(static_root, host, "files")
+            for dirpath, _d, files in os.walk(base):
+                for name in files:
+                    stem, ext = os.path.splitext(name)
+                    if ext.lower() in IMAGE_EXT:
+                        idx.setdefault((host, stem.lower()), []).append(
+                            os.path.join(dirpath, name))
+        _STEM_INDEX[static_root] = idx
+    return _STEM_INDEX[static_root]
+
+
 def make_rewriter(man: inventory.Manifest, host: str, static_root: str,
                   *, from_dir: str = "papers",
-                  used_recovered: set[str] | None = None):
+                  used_recovered: set[str] | None = None,
+                  adopted: set[str] | None = None,
+                  dropped: list | None = None,
+                  where: str = ""):
     """Rewrite a mirror URL to a path inside `content/`, or leave it external.
 
     Paths are RELATIVE to the file being written, not root-relative. A
@@ -546,11 +669,47 @@ def make_rewriter(man: inventory.Manifest, host: str, static_root: str,
         root = resolve.local_path(dict(inventory.ISSUE_HOSTS)[number], "/", static_root)
         if root:
             issue_by_source.setdefault(root, number)
+    by_id = {p.fcj_id.upper(): p for p in man.papers.values()}
+
+    def _paper(p: inventory.Paper, frag: str = "") -> str:
+        return f"{up}papers/{paper_dir(p)}.md{frag}"
+
+    def _adopt(local: str) -> str:
+        """Link a mirror file the inventory never collected, and have
+        `write_content` copy it into `content/media`."""
+        if adopted is not None:
+            adopted.add(local)
+        return up + media_rel(local, static_root)
+
+    SELF = "\x00self"     # the file being written; see below
+
+    def _old_article(path: str) -> str | None:
+        m = OLD_ARTICLE.search(path)
+        if not m:
+            return None
+        hits = _by_issue_and_surname(man).get((str(int(m.group(1))), _fold(m.group(2))), [])
+        if len(hits) != 1:
+            return None                                       # ambiguous: no guess
+        # Never the file being written. FCJ-057 EMBEDS three of its own old
+        # pages (`issue9/genosko1.html`…); resolving those to FCJ-057 made the
+        # paper embed itself. A paper has no reason to cite itself by an old
+        # address, so a self-match is a wrong match.
+        if where == f"papers/{paper_dir(hits[0])}.md":
+            return SELF
+        return _paper(hits[0])
+
+    def _drop(raw: str) -> str:
+        if dropped is not None:
+            dropped.append((where, raw))
+        return ""
 
     def rewrite(raw: str) -> str:
         href = resolve.clean_href(raw)
         if not href or href.startswith(("mailto:", "javascript:", "data:", "tel:", "#")):
             return raw
+        external = schemeless_external(href)
+        if external:
+            return external
         parts = urlsplit(urljoin(f"https://{resolve.host_dir(host)}/", href))
         netloc = parts.netloc.lower().removeprefix("www.")
         if netloc and not netloc.endswith(SITE):
@@ -564,7 +723,24 @@ def make_rewriter(man: inventory.Manifest, host: str, static_root: str,
                 if used_recovered is not None:
                     used_recovered.add(found)
                 return up + recovered_rel(found)
-            return parts.geturl()
+            if netloc not in OLD_DOMAINS:
+                return parts.geturl()
+            # The journal's own pre-2008 domain, dead (503). An article on it
+            # is in the archive under its FCJ number; an interactive work was
+            # moved by the journal into its issue host's `dynmed`.
+            found = _old_article(parts.path)
+            if found == SELF and "#" in raw:   # clean_href strips the fragment
+                return ""      # its own footnote by an old address: see below
+            if found and found != SELF:
+                return found
+            m = re.match(r"^/(?:journal/)?issue(\d{1,2})/([^/]+)/(.+)$", parts.path)
+            issue_host = m and dict(inventory.ISSUE_HOSTS).get(str(int(m.group(1))))
+            if issue_host:
+                moved = os.path.join(static_root, resolve.host_dir(issue_host),
+                                     "wp-content", "dynmed", m.group(2), m.group(3))
+                if os.path.isfile(moved):
+                    return _adopt(moved)
+            return _drop(raw) if netloc == DEAD_JOURNAL_DOMAIN else parts.geturl()
         target = netloc or resolve.host_dir(host)
         local, _ = inventory.resolve_with_apex(target, parts.path, static_root)
         frag = f"#{parts.fragment}" if parts.fragment else ""
@@ -579,14 +755,56 @@ def make_rewriter(man: inventory.Manifest, host: str, static_root: str,
                 return f"{up}issues/{issue_by_source[local]}.md{frag}"
             if os.path.relpath(local, static_root) in man.assets:
                 return up + media_rel(local, static_root)
-        # Inside the journal's own domains, but not something the archive
-        # publishes: a category listing, a date archive, or a URL that never
-        # worked (one paper cites `.../N.d.` as a link). Returning the old
-        # absolute URL would put links into the archive that are dead by
-        # construction, since those hosts are going away. Returning "" keeps
-        # the author's link TEXT and drops the anchor, so the sentence still
-        # reads and nothing pretends to be clickable.
-        return ""
+            # Author content the inventory never collected: whole-issue PDFs
+            # linked from an editorial, FCJ-156's figures, FCJ-062's dynmed.
+            if AUTHOR_CONTENT.search(os.path.relpath(local, static_root)):
+                return _adopt(local)
+        path = parts.path
+        # The journal's home page. `../README.md` is the archive's own front
+        # door in a file view; the renderer turns it into `/`.
+        if target == SITE and not path.strip("/"):
+            return f"{up}README.md"
+        # A WordPress attachment page (`…/fcj-122-…/dziekan1/`) is a wrapper
+        # round one figure; link the figure. Before the FCJ-id rule, which
+        # would otherwise send it to the paper it sits inside.
+        if local is None and path.endswith("/"):
+            stem = path.rstrip("/").rsplit("/", 1)[-1].lower()
+            hits = _images_by_stem(static_root).get((resolve.host_dir(target), stem), [])
+            if len(hits) == 1:
+                return _adopt(hits[0])
+        m = FCJ_ID_IN_PATH.search(path)
+        if m:
+            p = by_id.get(("FCJMESH-" if m.group(1) else "FCJ-") + m.group(2).zfill(3))
+            if p:
+                return _paper(p, frag)
+        found = _old_article(path)
+        if found == SELF and "#" in raw:   # clean_href strips the fragment
+            # A paper pointing at its OWN footnotes through its old address
+            # (`issue7_armstrong.html#2` inside Armstrong's paper). The same
+            # thing as a `#2` link, which the converter drops and `render`
+            # rebuilds from the Notes section — so not a loss, not recorded.
+            return ""
+        if found and found != SELF:
+            return found
+        for page in INSTITUTIONAL_PAGES:
+            if path.strip("/") == page.source:
+                return f"{up}pages/{page.slug}.md{frag}"
+        found = resolve.recovered_path(target, path)
+        if found is not None:
+            if used_recovered is not None:
+                used_recovered.add(found)
+            return up + recovered_rel(found)
+        snapshot = WAYBACK_LINKS.get(f"https://{target}/{path.strip('/')}/")
+        if snapshot:
+            return snapshot
+        # Inside the journal's own domains, and nothing above could place it:
+        # a category listing, or a URL that never worked (one paper cites
+        # `.../N.d.` as a link). Returning the old absolute URL would put links
+        # into the archive that are dead by construction, since those hosts are
+        # going away. Returning "" keeps the author's link TEXT and drops the
+        # anchor, so the sentence still reads and nothing pretends to be
+        # clickable — and `_drop` records it in `data/dropped-links.txt`.
+        return _drop(raw)
 
     return rewrite
 
@@ -628,8 +846,11 @@ def media_rel(source: str, static_root: str) -> str:
 # Restricted to MEDIA extensions on purpose. A bare URL in a reference list is
 # a citation, and rewriting a citation's target to a local path would corrupt
 # what an author wrote; a figure or a supplementary PDF is not a citation.
+# Not where the URL IS a link's visible text (`[https://…mp4](…)`): that is
+# what the journal printed and stays as printed; only the target is repointed,
+# by the rewriter. FCJ-209's video link showed an archive path until this.
 OFF_DOMAIN_MEDIA = re.compile(
-    r"(?i)\bhttps?://([a-z0-9.-]+\.[a-z]{2,})(/[^\s\"'<>)\]]*"
+    r"(?i)(?<!\[)\bhttps?://([a-z0-9.-]+\.[a-z]{2,})(/[^\s\"'<>)\]]*"
     r"\.(?:jpe?g|png|gif|pdf|mov|mp4|mp3))")
 
 
@@ -916,7 +1137,8 @@ def write_pages(man: inventory.Manifest, out_dir: str, static_root: str,
                 report: "ExtractReport",
                 written_pages: set[str] | None = None,
                 written_media: set[str] | None = None,
-                used_recovered: set[str] | None = None) -> None:
+                used_recovered: set[str] | None = None,
+                adopted: set[str] | None = None) -> None:
     """Extract the journal's institutional pages into `content/pages/`."""
     written_pages = written_pages if written_pages is not None else set()
     for page in INSTITUTIONAL_PAGES:
@@ -934,7 +1156,9 @@ def write_pages(man: inventory.Manifest, out_dir: str, static_root: str,
                 written_media.add(os.path.join(out_dir, rel))
             report.page_assets += 1
         rewrite = make_rewriter(man, host, static_root, from_dir="pages",
-                                used_recovered=used_recovered)
+                                used_recovered=used_recovered, adopted=adopted,
+                                dropped=report.dropped,
+                                where=f"pages/{page.slug}.md")
         body = markdown.to_markdown(inventory.content_of(doc), rewrite)
         body = strip_issue_furniture(body)
         body = structure_page(body)
@@ -1100,12 +1324,15 @@ def write_content(man: inventory.Manifest, out_dir: str = CONTENT,
     written_media: set[str] = set()
     written_pages: set[str] = set()
     used_recovered: set[str] = set()
+    adopted: set[str] = set()
 
     for ident, paper in man.papers.items():
         host = os.path.relpath(paper.source, static_root).split(os.sep)[0]
         doc = inventory.read(paper.source)
         rewrite = make_rewriter(man, host, static_root,
-                                used_recovered=used_recovered)
+                                used_recovered=used_recovered, adopted=adopted,
+                                dropped=report.dropped,
+                                where=f"papers/{paper_dir(paper)}.md")
         body = markdown.to_markdown(inventory.content_of(doc), rewrite)
 
         names = markdown.authors(doc)
@@ -1161,7 +1388,9 @@ def write_content(man: inventory.Manifest, out_dir: str = CONTENT,
     for number, iss in man.issues.items():
         host = dict(inventory.ISSUE_HOSTS)[number]
         rewrite = make_rewriter(man, host, static_root, from_dir="issues",
-                                used_recovered=used_recovered)
+                                used_recovered=used_recovered, adopted=adopted,
+                                dropped=report.dropped,
+                                where=f"issues/{number}.md")
         body = markdown.to_markdown(iss.editorial_html, rewrite)
         _, body = take_abstract(body)
         issue_doi, body = take_issue_doi(body)
@@ -1236,7 +1465,7 @@ def write_content(man: inventory.Manifest, out_dir: str = CONTENT,
         report.media_bytes += os.path.getsize(src)
 
     write_pages(man, out_dir, static_root, report, written_pages,
-                written_media, used_recovered)
+                written_media, used_recovered, adopted)
     write_status(out_dir, man, report, written_pages)
 
     # Files the crawl could not reach, recovered from the Wayback Machine and
@@ -1248,6 +1477,25 @@ def write_content(man: inventory.Manifest, out_dir: str = CONTENT,
         _copy(source, dst)
         written_media.add(dst)
         report.recovered_media += 1
+
+    # Author content linked from the text that the inventory never collected
+    # (see `_adopt` in `make_rewriter`). A dynmed work is copied WHOLE: its
+    # pages link one another, so adopting only the page a paper points at
+    # publishes an interactive work whose every inner link is dead.
+    expanded: set[str] = set()
+    for source in adopted:
+        work = DYNMED_WORK.match(source)
+        if work and os.path.isdir(work.group(1)):
+            for dirpath, _d, files in os.walk(work.group(1)):
+                expanded.update(os.path.join(dirpath, f) for f in files)
+        else:
+            expanded.add(source)
+    for source in sorted(expanded):
+        dst = os.path.join(out_dir, media_rel(source, static_root))
+        if dst not in written_media:
+            _copy(source, dst)
+            written_media.add(dst)
+            report.adopted_media += 1
 
     write_journal(out_dir, report)
     _write(os.path.join(out_dir, "README.md"), _readme(man, report))
@@ -1396,9 +1644,29 @@ Commons BY-NC-ND. This archive adds no new claim over them.
 """
 
 
+DROPPED_LINKS = os.path.join(os.path.dirname(CONTENT), "data", "dropped-links.txt")
+
+
+def write_dropped_links(dropped: list, path: str = DROPPED_LINKS) -> None:
+    """Every internal link the archive could not place, with where it was.
+
+    Generated, never hand-edited. The link TEXT is kept in the Markdown; this
+    is where the address it pointed at is kept, so a drop is a record rather
+    than a silent loss.
+    """
+    rows = sorted(set(dropped))
+    lines = ["# Internal links the archive could not resolve. The link text is kept;",
+             "# the address is recorded here. GENERATED by build/extract.py.",
+             f"# {len(rows)} link(s).", "#", "# file\turl"]
+    lines += [f"{f}\t{u}" for f, u in rows]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
 def _main() -> None:
     man = inventory.build()
     rep = write_content(man)
+    write_dropped_links(rep.dropped)
     print(f"content/: {rep.papers} papers, {rep.issues} issues, "
           f"{rep.media} media files ({rep.media_bytes / 1024 / 1024:.0f} MB)")
     print(f"  authors: {rep.with_authors}/{rep.papers} "
@@ -1409,6 +1677,9 @@ def _main() -> None:
     print(f"  issue banners extracted: {rep.banners} of 31")
     print(f"  issues with named editors: {rep.with_editors} of 31")
     print(f"  whole-issue PDFs/ePubs: {rep.full_issue_files}")
+    print(f"  linked author content adopted: {rep.adopted_media} files")
+    print(f"  internal links dropped (recorded in data/dropped-links.txt): "
+          f"{len(set(rep.dropped))}")
     print(f"  institutional pages: {rep.pages}"
           + (f"  MISSING: {rep.pages_missing}" if rep.pages_missing else ""))
     print(f"  journal.md: {'kept (hand-maintained)' if rep.journal_kept else 'seeded'}")

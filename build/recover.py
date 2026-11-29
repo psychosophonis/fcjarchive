@@ -43,6 +43,7 @@ import json
 import os
 import re
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.parse
@@ -209,8 +210,9 @@ def read_manifest(path: str = MANIFEST) -> dict[str, dict]:
 def write_manifest(rows: dict[str, dict], path: str = MANIFEST) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     lines = [
-        "# Files recovered from the Wayback Machine, which the crawl could not",
-        "# reach. These are the archive's only content from outside the mirror.",
+        "# Files the crawl could not reach. These are the archive's only content",
+        "# from outside the mirror. The second column is the Wayback timestamp,",
+        "# or `tar:<archive>!<member>` for a file taken from a named backup.",
         "# Written by build/recover.py. Do not edit by hand.",
         "#",
         "# url\twayback_timestamp\tsha256\tbytes\treferenced_by",
@@ -289,7 +291,56 @@ def recover(dry_run: bool = False, pause: float = 0.4) -> dict:
     return stats
 
 
+def recover_from_tar(tar_path: str, member: str, url: str,
+                     content_dir: str = CONTENT) -> dict:
+    """Take one file the crawl missed from a local backup archive.
+
+    The second source of recovery, beside the Wayback Machine. FCJ-209's
+    video was absent from the mirror, the crawl and Wayback, and the live
+    server answers 503 to everything — but the old server's own backup held
+    it, under `wp-content/mediaext/`, a directory the crawl never reached.
+
+    The archive is named by the caller, never by this module: recovery is a
+    deliberate act on a file someone has in hand, and this tool must not
+    know where the read-only inputs live (tests/test_architecture.py).
+    Provenance goes in the manifest exactly as for a Wayback fetch, with
+    `tar:<archive>!<member>` in place of the snapshot timestamp, so every
+    recovered byte still says where it came from.
+    """
+    with tarfile.open(tar_path) as archive:
+        handle = archive.extractfile(member)
+        if handle is None:
+            raise FileNotFoundError(f"{member} is not a file in {tar_path}")
+        body = handle.read()
+    target = local_for(url)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "wb") as fh:
+        fh.write(body)
+    name = urllib.parse.unquote(url.rstrip("/").rsplit("/", 1)[-1])
+    referrers = []
+    for sub_dir in ("papers", "issues", "pages"):
+        folder = os.path.join(content_dir, sub_dir)
+        for entry in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            with open(os.path.join(folder, entry), encoding="utf-8") as fh:
+                if name in fh.read():
+                    referrers.append(f"{sub_dir}/{entry}")
+    # MANIFEST looked up at call time, not bound as a default argument, so a
+    # caller (or a test) that points this module elsewhere is obeyed.
+    rows = read_manifest(MANIFEST)
+    rows[url] = {"timestamp": f"tar:{os.path.basename(tar_path)}!{member}",
+                 "sha256": hashlib.sha256(body).hexdigest(),
+                 "bytes": len(body), "referrers": referrers}
+    write_manifest(rows, MANIFEST)
+    return rows[url]
+
+
 def _main() -> int:
+    if "--from-tar" in sys.argv:
+        i = sys.argv.index("--from-tar")
+        tar_path, member, url = sys.argv[i + 1:i + 4]
+        row = recover_from_tar(tar_path, member, url)
+        print(f"recovered/: {url} <- {row['timestamp']} ({row['bytes']} bytes)")
+        return 0
     dry = "--dry-run" in sys.argv
     stats = recover(dry_run=dry)
     print(f"{'would fetch' if dry else 'recovered/'}: "

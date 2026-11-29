@@ -15,7 +15,7 @@ source_file: ten.fibreculturejournal.org/fcj-065-roundtable-on-technology-teachi
 
 This is a roundtable audio interview conducted by **James Farmer** **(Edublogs)** with **Anne Bartlett-Bragg (University of Technology Sydney)** and **Chris Bigum (Deakin University)**. [Skype](https://www.skype.com/) was used to make and record the audio conference and the resulting sound file was edited by Andrew McLauchlan. {#para1}
 
-[roundtable.mov](https://journal.fibreculture.org/issue10/roundtable/roundtable.mov) {#para2}
+roundtable.mov {#para2}
 
 You can download the file by right or control clicking on [this link](https://www.swin.edu.au/sbs/media/motif/audio/roundtable.mp3) {#para3}
 

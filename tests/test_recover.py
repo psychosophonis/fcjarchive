@@ -137,8 +137,43 @@ class TestWhatWasRecovered(unittest.TestCase):
         """A recovered file without a timestamp is a file of unknown origin,
         which is worse than a missing one."""
         for url, row in self.rows.items():
-            self.assertRegex(row["timestamp"], r"^\d{14}$", url)
+            # A Wayback snapshot, or `tar:<archive>!<member>` for a file taken
+            # from a named backup — the second source of recovery.
+            self.assertRegex(row["timestamp"], r"^(\d{14}|tar:[^!/]+![^!]+)$", url)
             self.assertTrue(row["referrers"], f"{url} referenced by nothing")
+
+    def test_a_file_recovered_from_a_backup_matches_its_recorded_hash(self):
+        """Provenance is only worth recording if it can be checked."""
+        import hashlib
+        for url, row in self.rows.items():
+            if not row["timestamp"].startswith("tar:"):
+                continue
+            with open(recover.local_for(url), "rb") as fh:
+                self.assertEqual(hashlib.sha256(fh.read()).hexdigest(), row["sha256"], url)
+
+    def test_recover_from_tar_writes_the_file_and_its_provenance(self):
+        import tarfile, tempfile, io
+        tmp = tempfile.mkdtemp(prefix="fcj-tar-")
+        tar_path = os.path.join(tmp, "backup.tgz")
+        with tarfile.open(tar_path, "w:gz") as tf:
+            data = b"\x00\x00\x00\x18ftypisom fake video"
+            info = tarfile.TarInfo("wordpress/wp-content/mediaext/clip.mp4")
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+        old_root, old_manifest = recover.RECOVERED, recover.MANIFEST
+        try:
+            recover.RECOVERED = os.path.join(tmp, "recovered")
+            recover.MANIFEST = os.path.join(recover.RECOVERED, "MANIFEST.tsv")
+            row = recover.recover_from_tar(tar_path, "wordpress/wp-content/mediaext/clip.mp4",
+                                           "https://example.org/clip.mp4",
+                                           content_dir=os.path.join(tmp, "none"))
+            self.assertEqual(row["timestamp"], "tar:backup.tgz!wordpress/wp-content/mediaext/clip.mp4")
+            with open(recover.local_for("https://example.org/clip.mp4"), "rb") as fh:
+                self.assertEqual(fh.read(), data)
+            rows = recover.read_manifest(recover.MANIFEST)
+            self.assertIn("https://example.org/clip.mp4", rows)
+        finally:
+            recover.RECOVERED, recover.MANIFEST = old_root, old_manifest
 
     def test_nothing_recovered_is_html(self):
         """Caught by content type at fetch time; asserted here on the bytes,

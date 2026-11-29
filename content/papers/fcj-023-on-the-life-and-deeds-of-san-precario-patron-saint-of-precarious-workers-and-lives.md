@@ -223,8 +223,7 @@ Marazzi, Christian. Il posto dei calzini. La svolta linguistica dell’economia 
 
 Merleau-Ponty, Maurice. The Visible and the Invisible, trans. Alphonso Lingis (Evanston, Ill.: Northwestern University Press, 1968).
 
-Ministero del Lavoro e delle Politiche Sociali. Legge Biagi, una riforma per il lavoro. Guida alle novità (legge 14 febbraio 2003 n.30), [https://www.welfare.gov.it/NR/rdonlyres/eodgv4pnlybzoyi2eknl6mmfitu4o6fya3terq4r5sdmkp52zd5fynt3c2iperch2cf7
- paixq7bhsx6lhvd zkb3nh6a/LEGGEBIAGIguida.pdf](https://www.welfare.gov.it/NR/rdonlyres/eodgv4pnlybzoyi2eknl6mmfitu4o6fya3terq4r5sdmkp52zd5fynt3c2iperch2cf7 paixq7bhsx6lhvd zkb3nh6a/LEGGEBIAGIguida.pdf).
+Ministero del Lavoro e delle Politiche Sociali. Legge Biagi, una riforma per il lavoro. Guida alle novità (legge 14 febbraio 2003 n.30), [https://www.welfare.gov.it/NR/rdonlyres/eodgv4pnlybzoyi2eknl6mmfitu4o6fya3terq4r5sdmkp52zd5fynt3c2iperch2cf7 paixq7bhsx6lhvd zkb3nh6a/LEGGEBIAGIguida.pdf](https://www.welfare.gov.it/NR/rdonlyres/eodgv4pnlybzoyi2eknl6mmfitu4o6fya3terq4r5sdmkp52zd5fynt3c2iperch2cf7 paixq7bhsx6lhvd zkb3nh6a/LEGGEBIAGIguida.pdf).
 
 Minority Report, motion picture (Los Angeles: Twentieth Century Fox and Dreamworks Pictures, 2002).
 

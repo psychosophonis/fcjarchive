@@ -189,4 +189,4 @@ Soda_Jerk. ‘This is pop tronic’ (2009), [https://www.sodajerk.com.au/sj/pop
 
 Taylor, Paul. ‘Australia “new wave” and the “second degree”‘, in Taylor, Paul (ed.). *Anything Goes: Art in Australia 1970-1980* (Melbourne: Art & Text, 1984).
 
-Tofts, Darren. ‘Tch tch tch & beyond: anticipating distributed aesthetics’ *fibreculture* 7 (2005),[https://journal.fibreculture.org/issue7/issue7_tofts.html](https://journal.fibreculture.org/issue7/issue7_tofts.html).
+Tofts, Darren. ‘Tch tch tch & beyond: anticipating distributed aesthetics’ *fibreculture* 7 (2005),[https://journal.fibreculture.org/issue7/issue7_tofts.html](../papers/fcj-039-beyond-anticipating-distributed-aesthetics.md).

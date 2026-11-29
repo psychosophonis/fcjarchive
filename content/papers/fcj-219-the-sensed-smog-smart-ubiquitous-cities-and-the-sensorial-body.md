@@ -214,7 +214,7 @@ Professor Jussi Parikka is a Finnish media theorist who works at the Winchester 
 
 - Halpern, Orit. *Beautiful Data: A History of Vision and Reason since 1945* (Durham and London: Duke University Press, 2014).
 
-- Halpern, Orit and Günel, Gökçe. ‘Demoing unto Death. Smart Cities, Environment, and “Preemptive Hope”’, *Fibreculture* 29 (2017), https://fibreculturejournal.org/.
+- Halpern, Orit and Günel, Gökçe. ‘Demoing unto Death. Smart Cities, Environment, and “Preemptive Hope”’, *Fibreculture* 29 (2017), [https://fibreculturejournal.org/](../README.md).
 
 - Haraway, Donna. ‘Anthropocene, Capitalocene, Chthulhocene. Donna Haraway in Conversation with Martha Kenney’ in Heather Davis and Etienne Turpin (eds.) *Art in the Anthropocene* (London: Open Humanities Press, 2015), 255-270.
 

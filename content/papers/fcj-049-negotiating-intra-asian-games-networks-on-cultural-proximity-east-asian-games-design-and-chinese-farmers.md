@@ -203,7 +203,7 @@ Kim, Jung Ryul. In *Online Worlds Roundtable #11, Part 3* (September 3, 2004b), 
 
 Korea Game Development and Promotion Institute (KGDI). *2004 The Rise of Korea Games* (Seoul: KGDI, 2004).
 
-Kücklich, Julian. ‘Precarious Playbour: Modders and the Digital Games Industry’, *Fibreculture Journal* 5 (2005), [https://journal.fibreculture.org/issue5/kucklich.html](https://journal.fibreculture.org/issue5/kucklich.html).
+Kücklich, Julian. ‘Precarious Playbour: Modders and the Digital Games Industry’, *Fibreculture Journal* 5 (2005), [https://journal.fibreculture.org/issue5/kucklich.html](../papers/fcj-025-precarious-playbour-modders-and-the-digital-games-industry.md).
 
 Lee, James. ‘Wage Slaves’, *Computer Gaming World* [online reprint] (2005), [https://www.1up.com/do/feature?cId=3141815](https://www.1up.com/do/feature).
 

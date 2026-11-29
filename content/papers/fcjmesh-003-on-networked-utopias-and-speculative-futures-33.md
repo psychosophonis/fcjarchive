@@ -12,7 +12,7 @@ source_url: https://mesh.fibreculturejournal.org/fcjmesh-003-on-networked-utopia
 source_file: mesh.fibreculturejournal.org/fcjmesh-003-on-networked-utopias-and-speculative-futures-33/index.html
 ---
 
-*This is the third of three in a series of rejoinders commissioned from the Authors of [FCJ Issue 20: Networked Utopias and Speculative Futures](../issues/20.md) ahead of a launch and workshop based on the issue, the forthcoming ‘Trolls CFP’, and the future of publishing and FCJ.*
+*This is the third of three in a series of rejoinders commissioned from the Authors of [FCJ Issue 20: Networked Utopias and Speculative Futures](../issues/20.md) ahead of a [launch and workshop](../README.md) based on the issue, the forthcoming [‘Trolls CFP’](https://web.archive.org/web/20121009044518/http://fibreculturejournal.org/category/cfp/), and the future of publishing and FCJ.*
 
 ***This rejoinder is written by Rowen Wilken of Swinburne University of Technology, Melbourne**.*
 

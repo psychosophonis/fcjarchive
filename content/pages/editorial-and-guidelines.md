@@ -18,8 +18,7 @@ Andrew Murphie (UNSW Sydney)
 
 Mat Wall-Smith (University of Wollongong)
 
-[email editors
-](mailto:fibreculturejournal@gmail.com)
+[email editors](mailto:fibreculturejournal@gmail.com)
 
 ## Journal Manager
 

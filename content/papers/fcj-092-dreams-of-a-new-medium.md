@@ -157,7 +157,7 @@ Bolter, Jay David and Richard Grusin. *Remediation*. (Cambridge, Mass.: MIT Pres
 
 Bove, V. Michael, Jr. ‘Will Anyone Really Need a Web Browser in Five Years’, unpublished research statement available at [https://web.media.mit.edu/~vmb/papers/Bove-Montreux2000.pdf](https://web.media.mit.edu/~vmb/papers/Bove-Montreux2000.pdf) (2000).
 
-Bruns, Axel. ‘The Future Is User-Led: The Path towards Widespread Produsage’, *fibreculture* 11 (2008), [https://journal.fibreculture.org/issue11/issue11_bruns.html](https://journal.fibreculture.org/issue11/issue11_bruns.html).
+Bruns, Axel. ‘The Future Is User-Led: The Path towards Widespread Produsage’, *fibreculture* 11 (2008), [https://journal.fibreculture.org/issue11/issue11_bruns.html](../papers/fcj-066-the-future-is-user-led-the-path-towards-widespread-produsage.md).
 
 Bush, Vannevar. ‘As We May Think’, originally published in *The Atlantic Monthly* (July 1945), HTML version by Denys Duchier, University of Ottawa (April 1994).
 

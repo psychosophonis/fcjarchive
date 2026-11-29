@@ -31,8 +31,7 @@ Clough’s current research looks at what she and her collaborators have termed 
 
 ![Figure 1. The Children of the Mercy Files. Patricia Ticineto Clough with the performers: Mac Morris, Omar Montana, and Elijah Kuan Wong (2014).](../media/twentyfive.fibreculturejournal.org/files/2015/09/32-1024x683.jpg)
 
-[
-](../media/twentyfive.fibreculturejournal.org/files/2015/09/32.jpg)Figure 1. The Children of the Mercy Files. Patricia Ticineto Clough with the performers: Mac Morris, Omar Montana, and Elijah Kuan Wong (2014). {#para4}
+Figure 1. The Children of the Mercy Files. Patricia Ticineto Clough with the performers: Mac Morris, Omar Montana, and Elijah Kuan Wong (2014). {#para4}
 
 Alexander R. Galloway is an Associate Professor in the Department of Media, Culture, and Communication at New York University. His theoretical trilogy on ‘allegories of control’ – *Protocol: How Control Exists After Decentralization* (2004), *Gaming: Essays on Algorithmic Culture* (2006) and *The Interface Effect* (2012) – became foundational for Media and Software Studies, where he made an equally important contribution as a programmer and media artist. From 1996 to 2002 Galloway was associated with Rhizome, a New York based new media organisation, where he worked as editor and technical director. He also founded Radical Software Group (RSG), a collective of media artists named after *Radical Software* magazine, published between 1971 and 1974, which explored the impact of video and television on society, fought for the freedom of information and warned against the dangers of its corporate control. [3] Twenty years later, RSG reintroduced similar concerns to the digital culture of the 1990s and 2000s. The group’s media art projects responded to the gross militarisation of the governmental apparatus not only in the aftermath of 9/11, but years prior to those tragic events. {#para5}
 

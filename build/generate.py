@@ -112,10 +112,14 @@ REL_PAGE = re.compile(r"\]\((?:\.\./)*pages/([^)/#]+?)\.md(#[^)]*)?\)")
 # rather than a Markdown link target. Relative to the Markdown file it is
 # correct; served from `/papers/<slug>/` it resolves one directory too high.
 REL_ATTR = re.compile(r'\b(src|href)="(?:\.\./)+(media/[^"]*)"')
+# `../README.md` is the archive's front door in a file view, and the journal's
+# home page on the site.
+REL_HOME = re.compile(r"\]\((?:\.\./)+README\.md\)")
 
 
 def site_links(body: str) -> str:
     """Relative file links -> site URLs. The inverse of what extract writes."""
+    body = REL_HOME.sub("](/)", body)
     body = REL_MEDIA.sub(lambda m: f"](/{m.group(1)})", body)
     body = REL_ATTR.sub(lambda m: f'{m.group(1)}="/{m.group(2)}"', body)
     body = REL_ISSUE.sub(lambda m: f"](/issues/{m.group(1)}/{m.group(2) or ''})", body)

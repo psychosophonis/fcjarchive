@@ -324,11 +324,23 @@ crawled:
 - FCJ-209 — `AbdillaFitch.mp4`, absent from the crawl
 - FCJ-058 — links `fibreculture.org/issue3_roe.html`, the pre-2008 domain (P6)
 
-These are **neutralised, not hidden**: each keeps its link text and parks the
-original URL in a `data-dead-link` or `data-missing-src` attribute, so they are
-countable in the output and findable in the page source. Worth checking whether
-the live Lightsail site still serves them before it goes away — that is the
-only remaining chance to recover them.
+### CORRECTED and RESOLVED 2026-11-27
+
+The paragraph that stood here said each dropped link "parks the original URL
+in a `data-dead-link` or `data-missing-src` attribute". No code did: the
+rewriter returned `""` and the address was recorded nowhere. Drops are now
+written to `data/dropped-links.txt`.
+
+And almost none of the 82 was gone. FCJ-120, 122 and 128's "directories" were
+WordPress attachment pages wrapping figures the archive holds; FCJ-209's video
+was in the old server's backup (`wp-content/mediaext/`, never crawled);
+FCJ-062's work and FCJ-156's figures were in the mirror, never adopted. A
+fuller pass found 159 drops and 31 dead old-domain links; after the resolution
+chain (architecture.md, `write_content`) the record holds 22 theme icons, 3
+pieces of citation text made into links, and 5 files that exist nowhere —
+FCJ-065's `roundtable.mov`, FCJ-044's visualisation PDF (Wayback holds 6%), and
+FCJ-057's three figures (only their wrapper pages were captured). The live
+server now answers 503 to everything, so it is no longer a source.
 
 ## P11 — `httpss://`: 1,502 links broken in the database itself
 

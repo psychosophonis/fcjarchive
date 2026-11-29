@@ -303,7 +303,7 @@ O’Sullivan, Simon. Art Encounters Deleuze and Guattari: Thought Beyond Represe
 
 Rancière, Jacques. The Politics of Aesthetics: the Distribution of the Sensible, trans. Gabriel Rockhill (London: Continuum, 2004; 2000).
 
-Roe, Philip. ‘Textual Dreaming: Dis-Ease in the Interface’, Fibreculture, 3 (2004. https:fibreculture.org/issue3_roe.html.
+Roe, Philip. ‘Textual Dreaming: Dis-Ease in the Interface’, Fibreculture, 3 (2004. [https:fibreculture.org/issue3_roe.html](../papers/fcj-011-textual-dreaming-dis-ease-in-the-interface.md).
 
 Singer, Alan. Aesthetic Reason: Artworks and the Deliberative Ethos (Pennsylvania: The Pennsylvania State University Press, 2003).
 

@@ -756,5 +756,96 @@ class TestTheDoubledBulletIsOnlyStrippedFromPages(unittest.TestCase):
         self.assertIn("(1 January 2005 – 31 December 2010)", about)
 
 
+class TestSchemelessExternalLinks(unittest.TestCase):
+    """`www.wired.com/2014/…` with no scheme reads as a path on the journal's
+    own host, so the rewriter dropped ~30 of the authors' citations. Damage of
+    the same kind as `httpss://`; the repair must not touch real relative paths."""
+
+    def test_an_address_with_no_scheme_becomes_https(self):
+        self.assertEqual(extract.schemeless_external("www.wired.com/2014/11/x/"),
+                         "https://www.wired.com/2014/11/x/")
+        self.assertEqual(extract.schemeless_external("bodyofwork.in/"), "https://bodyofwork.in/")
+
+    def test_word_paste_debris_is_cut(self):
+        self.assertEqual(
+            extract.schemeless_external("opendocs.ids.ac.uk/opendocs/handle/123456789/897%22%20%5Cl%20%22_blank"),
+            "https://opendocs.ids.ac.uk/opendocs/handle/123456789/897")
+
+    def test_real_relative_paths_are_left_alone(self):
+        for href in ("issue15_amerika.html", "N.d.", "2013", "fcj-145-temporal-utopianism/",
+                     "AbdillaFitch.mp4", "/about/", "../media/x.jpg", "#2",
+                     "fibreculturejournal.org/fcj-001", "https://example.org/"):
+            self.assertIsNone(extract.schemeless_external(href), href)
+
+    def test_surnames_fold_as_the_old_urls_spelled_them(self):
+        self.assertEqual(extract._fold("Kücklich"), "kucklich")
+        self.assertEqual(extract._fold("de Peuter"), "depeuter")
+        self.assertEqual(extract._fold("Dyer-Witheford"), "dyerwitheford")
+
+
+@needs_content
+class TestEveryInternalLinkWorksOrIsRecorded(unittest.TestCase):
+    """The archive's links, after the resolution chain in `make_rewriter`.
+
+    159 internal links were dropped and 31 pointed at the dead pre-2008
+    domain. What remains is recorded in `data/dropped-links.txt`, and this
+    asserts it is EXACTLY the residue that has no surviving target anywhere —
+    not in the mirror, the crawl, the Wayback Machine or the server's backup.
+    A new drop fails here, so a regression cannot hide in the record.
+    """
+
+    LOST = {
+        # FCJ-065: no capture anywhere.
+        "https://journal.fibreculture.org/issue10/roundtable/roundtable.mov",
+        # FCJ-044: Wayback holds 130,710 of 2,280,778 bytes.
+        "https://journal.fibreculture.org/issue7/issue7_BtMW_FC_visualization.pdf",
+        # FCJ-057's figures: only the wrapper pages were captured, not the images.
+        "https://journal.fibreculture.org/issue9/genosko1.html",
+        "https://journal.fibreculture.org/issue9/genosko2.html",
+        "https://journal.fibreculture.org/issue9/genosko3.html",
+    }
+    NOT_LINKS = {"2013", "N.d."}      # citation text wrongly made into a link
+
+    def _dropped(self):
+        path = os.path.join(ROOT, "data", "dropped-links.txt")
+        with open(path, encoding="utf-8") as fh:
+            return [line.rstrip("\n").split("\t") for line in fh
+                    if line.strip() and not line.startswith("#")]
+
+    def test_the_record_holds_only_what_cannot_be_linked(self):
+        urls = {u for _f, u in self._dropped()}
+        icons = {u for u in urls if "/wp-content/themes/" in u}
+        self.assertEqual(urls - icons, self.LOST | self.NOT_LINKS)
+        for u in icons:   # theme decoration beside a link, not a link
+            self.assertRegex(u, r"/(PDFicon|epub)\.gif$")
+
+    def test_nothing_links_to_the_dead_pre_2008_domain(self):
+        offenders = []
+        for sub in ("papers", "issues", "pages"):
+            for name in os.listdir(os.path.join(CONTENT, sub)):
+                with open(os.path.join(CONTENT, sub, name), encoding="utf-8") as fh:
+                    if "](https://journal.fibreculture.org" in fh.read():
+                        offenders.append(f"{sub}/{name}")
+        self.assertEqual(offenders, [])
+
+    def test_a_paper_never_embeds_itself(self):
+        """FCJ-057 embeds three of its own old pages; a surname rule once made
+        the paper embed itself."""
+        for name in os.listdir(os.path.join(CONTENT, "papers")):
+            with open(os.path.join(CONTENT, "papers", name), encoding="utf-8") as fh:
+                body = fh.read()
+            for embed in re.findall(r"::: embed\n(.*?)\n:::", body):
+                self.assertNotIn(name, embed, f"{name} embeds itself")
+
+    def test_link_text_that_is_a_url_stays_as_printed(self):
+        """FCJ-209 printed the video's URL as its link text; the target moves
+        to the recovered copy, the text does not."""
+        name = next(n for n in os.listdir(os.path.join(CONTENT, "papers")) if n.startswith("fcj-209"))
+        with open(os.path.join(CONTENT, "papers", name), encoding="utf-8") as fh:
+            body = fh.read()
+        self.assertIn("[https://fibreculturejournal.org/AbdillaFitch.mp4]"
+                      "(../media/fibreculturejournal.org/AbdillaFitch.mp4)", body)
+
+
 if __name__ == "__main__":
     unittest.main()

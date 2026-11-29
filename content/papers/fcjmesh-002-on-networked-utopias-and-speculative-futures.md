@@ -12,11 +12,11 @@ source_url: https://mesh.fibreculturejournal.org/fcjmesh-002-on-networked-utopia
 source_file: mesh.fibreculturejournal.org/fcjmesh-002-on-networked-utopias-and-speculative-futures/index.html
 ---
 
-*This is the second of three rejoinders commissioned from the Authors of[Issue 20 Networked Utopias and Speculative Futures](../issues/20.md) ahead of a launch and workshop based on the issue, the forthcoming ‘Trolls CFP’, and the future of publishing.*
+*This is the second of three rejoinders commissioned from the Authors of[Issue 20 Networked Utopias and Speculative Futures](../issues/20.md) ahead of a launch and workshop based on the issue, the forthcoming ‘[Trolls CFP](https://web.archive.org/web/20121009044518/http://fibreculturejournal.org/category/cfp/)’, and the future of publishing.*
 
 ***This rejoinder is written by Andrew White of University of Nottingham Ningbo China.** *
 
-*Andrew authored FCJ-145 Temporal Utopianism and Global Information Networks Common Utopias.*
+*Andrew authored [FCJ-145 Temporal Utopianism and Global Information Networks Common Utopias.](../papers/fcj-145-temporal-utopianism-and-global-information-networks.md)*
 
 When I talk to students’ about the influence of new media technologies on our lives, I ask them to think about the motor car. In any of the countries that I have taught, thousands of people per year are killed in accidents and a further unknown number suffer the effects of pollution and the dislocation that the car brings. At the same time, the motor car also gives people the freedom to do things they might otherwise not do or that would take up too much of their time.
 

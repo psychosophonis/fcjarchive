@@ -200,9 +200,16 @@ class TestOutputIntegrity(unittest.TestCase):
         self.assertEqual(bad[:10], [], f"{len(bad)} papers with drifted word counts")
 
     def test_the_stylesheet_is_shared_not_per_issue(self):
-        """Non-goal in the spec: no per-issue themes. One stylesheet."""
+        """Non-goal in the spec: no per-issue themes. One stylesheet.
+
+        Counted outside `media/`. That directory holds AUTHOR content served
+        as published — FCJ-062's interactive work carries its own
+        `fibre_style.css` — which is part of a work, not the site's design.
+        """
         self.assertTrue(os.path.isfile(os.path.join(SITE_DIR, "assets", "style.css")))
-        css = [f for _d, _s, fs in os.walk(SITE_DIR) for f in fs if f.endswith(".css")]
+        media = os.path.join(SITE_DIR, "media")
+        css = [f for d, _s, fs in os.walk(SITE_DIR) if not d.startswith(media)
+               for f in fs if f.endswith(".css")]
         self.assertEqual(len(css), 1, "exactly one stylesheet")
 
     def test_fonts_are_self_hosted(self):

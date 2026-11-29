@@ -230,8 +230,7 @@ Simon made numerous editions of *Every Icon* that were sold over the internet. 
 
 and another edition, owned by Enterzone, can be seen at
 
-[https://ezone.org/ez/e11/articles/jfsjr/everyicon.html (Simon, 1997a).
-](https://ezone.org/ez/e11/articles/jfsjr/everyicon.html)
+[https://ezone.org/ez/e11/articles/jfsjr/everyicon.html (Simon, 1997a).](https://ezone.org/ez/e11/articles/jfsjr/everyicon.html)
 
 As well, Simon created versions of the work that are to be mounted on a wall, which comprise of modified computers and monitors.  He even made versions for projection and Palm Pilot, an early Personal Digital Assistant device (PDA) popular in the late 1990s (Ploug, 2003).  Recently, a version of *Every Icon* has been made available as an application for Apple’s iPhone and iPod Touch.
 

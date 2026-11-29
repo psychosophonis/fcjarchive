@@ -42,15 +42,27 @@ In the sections that follow, this essay evaluates racism and misogyny akin to th
 
 The ironic lingua franca predominant in memes can afford political edge. For instance, when reddit General Manager Erik Martin became a candidate for *TIME Magazine*‘s ’*TIME* 100 Poll’ in 2012 (*TIME* Staff, 2012 March 29), participants on r/ShitRedditSays took the photo accompanying the nomination and remixed it to reflect a sentiment they found appropriate for the site. When controversies swirled around subreddits like r/Jailbait and r/Creepshots, the remixed image could then be specifically captioned (fig. 1, 2 & 3). {#para10}
 
+ [
+
 ![Erik Martin Meme- Click to Enlarge](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig01-150x150.jpg)
+
+](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig01.jpg)
 
  Figure 1: original image of reddit General Manager Erik Martin (which *TIME* itself took from reddit content). Click to Enlarge.
 
+ [
+
 ![Erik Martin Meme 2](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig02-150x150.png)
+
+](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig02.png)
 
  Figure 2: An initial graphic manipulation of Figure 1. Click to Enlarge
 
+ [
+
 ![Erik Martin Meme 3](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig03-150x150.png)
+
+](../media/twentytwo.fibreculturejournal.org/files/2014/02/FCJ-156fig03.png)
 
  Figure 3: A subsequent ‘image macro’ caption used on r/ShitRedditSay -Click to Enlarge
 

@@ -343,7 +343,7 @@ Ross, Andrew. ‘The Mental Labor Problem’, Social Text 18.2 (2000): 1-31.
 
 _____. No-Collar: The Humane Workplace and Its Hidden Costs (New York: Basic Books, 2003).
 
-Rossiter, Ned. ‘Report: Creative Labour and the Role of Intellectual Property’, Fibreculture Journal 1 (2003), [https://journal.fibreculture.org/issue1/issue1_rossiter.html](https://journal.fibreculture.org/issue1/issue1_rossiter.html).
+Rossiter, Ned. ‘Report: Creative Labour and the Role of Intellectual Property’, Fibreculture Journal 1 (2003), [https://journal.fibreculture.org/issue1/issue1_rossiter.html](../papers/fcj-001.md).
 
 Sakey, Matthew. ‘Put Up or Shut Up’, International Game Developers Association, December (2004), [https://www.idga.org/columns/clash/clash_Dec04.php](https://www.idga.org/columns/clash/clash_Dec04.php).
 

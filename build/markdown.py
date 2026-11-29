@@ -334,7 +334,13 @@ def _inline(s: str, rewrite_url) -> str:
     s = re.sub(r"(?is)<img\b[^>]*/?>", image, s)
 
     def link(m: re.Match[str]) -> str:
-        raw, text = m.group(1).strip(), _squeeze(m.group(2))
+        # Block tags inside an anchor — `<a><p><img …></p></a>`, the shape of a
+        # WordPress figure linked to its full-size image — would become blank
+        # lines INSIDE the link's brackets once the block pass runs, and a
+        # Markdown link cannot span a paragraph break: the page showed `[` and
+        # `](…)` as literal text. Inside a link they mean nothing; drop them.
+        inner = re.sub(r"(?is)</?(?:p|div|br)\b[^>]*>", " ", m.group(2))
+        raw, text = m.group(1).strip(), _squeeze(inner)
         if not text:
             return ""
         # A link to a fragment on the same page is the mirror's footnote

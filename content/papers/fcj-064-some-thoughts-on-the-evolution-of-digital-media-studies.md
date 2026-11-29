@@ -99,7 +99,7 @@ Lisa Gye lectures in Media and Communications at Swinburne University and is int
 
 ## Notes
 
-[1] I’ve written about this extensively elsewhere so I won’t elaborate here. See, for example, Gye, L., ‘Halflives, A Mystory: Writing Hypertext to Learn’, *Fibreculture Journa*l, Issue 2, 2003 [https://journal.fibreculture.org/issue2/issue2_gye.html](https://journal.fibreculture.org/issue2/issue2_gye.html)
+[1] I’ve written about this extensively elsewhere so I won’t elaborate here. See, for example, Gye, L., ‘Halflives, A Mystory: Writing Hypertext to Learn’, *Fibreculture Journa*l, Issue 2, 2003 [https://journal.fibreculture.org/issue2/issue2_gye.html](../papers/fcj-006-halflives-a-mystory-writing-hypertext-to-learn.md)
 
 [back]
 
@@ -119,7 +119,7 @@ Lisa Gye lectures in Media and Communications at Swinburne University and is int
 
 [back]
 
-[6] My colleague Esther Milne, with whom I teach Issues in Electronic Media, has written extensively about the relations between letter writing, email discussion lists and SMS. Examples of her research can be read in M/C Journal, “‘Magic Bits of Paste-board’ Texting in the Nineteenth Century” [https://journal.media-culture.org.au/0401/02-milne.php](https://journal.media-culture.org.au/0401/02-milne.php) and *Fibreculture Journal* “Email and Epistolary technologies: Presence, Intimacy, Disembodiment” [https://journal.fibreculture.org/issue2/issue2_milne.html](https://journal.fibreculture.org/issue2/issue2_milne.html).
+[6] My colleague Esther Milne, with whom I teach Issues in Electronic Media, has written extensively about the relations between letter writing, email discussion lists and SMS. Examples of her research can be read in M/C Journal, “‘Magic Bits of Paste-board’ Texting in the Nineteenth Century” [https://journal.media-culture.org.au/0401/02-milne.php](https://journal.media-culture.org.au/0401/02-milne.php) and *Fibreculture Journal* “Email and Epistolary technologies: Presence, Intimacy, Disembodiment” [https://journal.fibreculture.org/issue2/issue2_milne.html](../papers/fcj-010-email-and-epistolary-technologies-presence-intimacy-disembodiment.md).
 
 [back]
 

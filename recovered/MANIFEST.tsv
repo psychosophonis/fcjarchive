@@ -1,8 +1,10 @@
-# Files recovered from the Wayback Machine, which the crawl could not
-# reach. These are the archive's only content from outside the mirror.
+# Files the crawl could not reach. These are the archive's only content
+# from outside the mirror. The second column is the Wayback timestamp,
+# or `tar:<archive>!<member>` for a file taken from a named backup.
 # Written by build/recover.py. Do not edit by hand.
 #
 # url	wayback_timestamp	sha256	bytes	referenced_by
+https://fibreculturejournal.org/AbdillaFitch.mp4	tar:wordpress.tgz!wordpress/wp-content/mediaext/AbdillaFitch.mp4	3a8e34427b2aa1c68aeb600a157aa0a279e65fe47d6261013e73239ba13c06e1	928154	papers/fcj-209-indigenous-knowledge-systems-and-pattern-thinking-an-expanded-analysis-of-the-first-indigenous-robotics-prototype-workshop.md
 https://journal.fibreculture.org/images/1vanhoutexterior.jpg	20210515213206	b64714a37b03189bb1939079752dc3fa1c20bc4eb14c2e3bad2f8378fd1b67f5	7760	papers/fcj-046-entropy-and-digital-installation.md
 https://journal.fibreculture.org/images/2vanhoutinstallation.jpg	20210515113817	d1701fb3f02b5a50043a133700b98ceee9914f93b937c7b229ae8136cae36ef6	10769	papers/fcj-046-entropy-and-digital-installation.md
 https://journal.fibreculture.org/images/3monteithinstallationview.JPG	20210515190440	1825a2dbc8818fe72c28f469e88e8831d6340e17197d519bab35195b80b3a350	20618	papers/fcj-046-entropy-and-digital-installation.md

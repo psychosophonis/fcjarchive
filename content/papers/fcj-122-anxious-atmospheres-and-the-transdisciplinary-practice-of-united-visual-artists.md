@@ -26,9 +26,11 @@ In order to do so I will focus directly on London-based art and design practice 
 
   {#para2}
 
+[
+
 ![Figure 1. United Visual Artists, Chorus (Wapping Project). Kinetic light installation. Wapping Hydraulic Power Station, Wapping Wall, London (15th June - 18th July 2010). Acknowledgment: Used with permission of United Visual Artists; Photo credit: United Visual Artists – James Medcraft.](../media/eighteen.fibreculturejournal.org/files/2011/09/Dziekan1.png)
 
- {#para3}
+](../media/eighteen.fibreculturejournal.org/files/2011/09/Dziekan1.png) {#para3}
 
 *
 * {#para4}
@@ -111,9 +113,11 @@ Over the past decade, UVA have successfully produced compelling aesthetic experi
 
   {#para40}
 
+[
+
 ![Figure 4. United Visual Artists, Chorus (Howard Assembly Room) Kinetic light installation. Howard Assembly Room, Leeds (6th February – 1st March 2009). Commissioned by Opera North Projects in association with the Culture Company. Acknowledgment: Used with permission of United Visual Artists; Photo credit: United Visual Artists – James Medcraft.](../media/eighteen.fibreculturejournal.org/files/2011/09/Dziekan-2fig4.png)
 
- {#para41}
+](../media/eighteen.fibreculturejournal.org/files/2011/09/Dziekan-2fig4.png) {#para41}
 
 *
 * {#para42}
@@ -134,9 +138,11 @@ Durham Cathedral is considered a masterpiece of Romanesque architecture and amon
 
   {#para49}
 
+[
+
 ![Figure 6. United Visual Artists, Chorus (Durham Cathedral) Kinetic light installation. Artichoke](../media/eighteen.fibreculturejournal.org/files/2011/09/fig6.jpg)
 
- {#para50}
+](../media/eighteen.fibreculturejournal.org/files/2011/09/fig6.jpg) {#para50}
 
 *
 * {#para51}

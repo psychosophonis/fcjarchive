@@ -300,8 +300,7 @@ Newitz, Annalee. ‘Adam Curry Wants to Make You an Ipod Radio Star’, *Wired* 
 
 Newman, Kathleen. *Radio Active: Advertising and Consumer Activism*, *1935-1947*. (Berkeley: University of California Press, 2004).
 
-Nielsen Analytics. ‘The Economics of Podcasting’ [Research Report]. Hollywood, Nielsen Media Research (July 20 2006). Executive Summary available from: [https://www.nielsenmedia.com/nc/portal/site/Public/menuitem.55dc65b4a7d5adff3f65936147a062a0/?
- vgnextoid=cb34338e8998c010VgnVCM100000ac0a260aRCRDOup.com](https://www.nielsenmedia.com/nc/portal/site/Public/menuitem.55dc65b4a7d5adff3f65936147a062a0/). ‘”Podcast” Is the Word of the Year’ [Web Page]. *Oxford University Press* (2005). [https://www.oup.com/us/brochure/NOAD_podcast/?view=usa](https://www.oup.com/us/brochure/NOAD_podcast/).
+Nielsen Analytics. ‘The Economics of Podcasting’ [Research Report]. Hollywood, Nielsen Media Research (July 20 2006). Executive Summary available from: [https://www.nielsenmedia.com/nc/portal/site/Public/menuitem.55dc65b4a7d5adff3f65936147a062a0/? vgnextoid=cb34338e8998c010VgnVCM100000ac0a260aRCRDOup.com](https://www.nielsenmedia.com/nc/portal/site/Public/menuitem.55dc65b4a7d5adff3f65936147a062a0/). ‘”Podcast” Is the Word of the Year’ [Web Page]. *Oxford University Press* (2005). [https://www.oup.com/us/brochure/NOAD_podcast/?view=usa](https://www.oup.com/us/brochure/NOAD_podcast/).
 
 Peters, John Durham. *Speaking into the Air: A History of the Idea of Communication* (Chicago: University of Chicago Press, 1999).
 

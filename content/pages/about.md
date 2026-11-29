@@ -8,7 +8,7 @@ source_file: fibreculturejournal.org/about/index.html
 
 *The Fibreculture Journal* is a peer reviewed international journal, first published in 2003 to explore issues and ideas within the Fibreculture network. The Journal now serves wider social formations across the international community. We work with those thinking critically about, and working with, contemporary digital and networked media, and related transversal thought.
 
-*The Fibreculture Journal* has an international Editorial Board and Committee. In 2009 the Journal became a part of the [Open Humanities Press](https://openhumanitiespress.org/) , a key initiative in the development of the Open Access journal community.
+*The Fibreculture Journal* has an [international Editorial Board and Committee](../pages/editorial-and-guidelines.md). In 2009 the Journal became a part of the [Open Humanities Press](https://openhumanitiespress.org/) , a key initiative in the development of the Open Access journal community.
 
 The journal encourages critical and speculative interventions in discussions concerning a wide range of topics of interest. These include the social and cultural contexts, philosophy and politics of contemporary media technologies and events. We have a special emphasis on the ongoing social, technical, environmental and conceptual transitions involved. More specific topics of interest might include:
 
@@ -40,7 +40,7 @@ In addition *The Fibreculture Journal* has always been, and remains, free to aut
 
 *For the purposes of the HERDC, an acceptable peer review process is one that involves impartial and independent assessment or review of the research publication in its entirety before publication, conducted by independent, qualified experts. Independent in this context means independent of the author.*
 
-In pursuant and in extension of this requirement *The Fibreculture Journal* employs a system of double peer review’ which can be found on the “editorial, guidelines and forms page“.
+In pursuant and in extension of this requirement *The Fibreculture Journal* employs a system of double peer review’ which can be found on the “[editorial, guidelines and forms page](../pages/editorial-and-guidelines.md)“.
 
 ISSN: 1449 – 1443 Published in Australia
 

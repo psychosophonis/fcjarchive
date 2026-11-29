@@ -265,7 +265,7 @@ Juul, Jesper. ‘The Open and the Closed: Games of Emergence and Games of Progre
 
 Kline, Stephen, Dyer-Witheford, Nick and de Peuter, Greig. *Digital Play – the Interaction of Technology, Culture, and Marketing* (Montreal: McGill-Queen’s University Press, 2003).
 
-Kücklich, Julian. ‘Precarious Playbour: Modders and the Digital Games Industry’. *Fibreculture Journal* 3.5 (2005), [https://journal.fibreculture.org/issue5/kucklich.html](https://journal.fibreculture.org/issue5/kucklich.html).
+Kücklich, Julian. ‘Precarious Playbour: Modders and the Digital Games Industry’. *Fibreculture Journal* 3.5 (2005), [https://journal.fibreculture.org/issue5/kucklich.html](../papers/fcj-025-precarious-playbour-modders-and-the-digital-games-industry.md).
 
 Lenhart, Amanda and Madden, Mary (2005). *Teen Content Creators and Consumers*. Washington D.C., Pew Internet and American Life Project.
 
@@ -297,7 +297,7 @@ Raessens, Joost. ‘Computer Games as Participatory Media Culture’, in Joost R
 
 Schleiner, Anne-Marie. ‘Game Reconstruction Workshop: Demolishing and Evolving Pc Games and Game Culture’ in Joost Reassens and Jeffrey Goldstein (eds.) *Handbook of Computer Game Studies* (Cambridge: The MIT Press, 2005), 405-14.
 
-Stockwell, Stephen and Muir, Adam. ‘The Military-Entertainment Complex: A New Facet of Information Warfare’, *Fibreculture Journal* 1.1 (2003), [https://journal.fibreculture.org/issue1/issue1_stockwellmuir.html](https://journal.fibreculture.org/issue1/issue1_stockwellmuir.html).
+Stockwell, Stephen and Muir, Adam. ‘The Military-Entertainment Complex: A New Facet of Information Warfare’, *Fibreculture Journal* 1.1 (2003), [https://journal.fibreculture.org/issue1/issue1_stockwellmuir.html](../papers/fcj-004-the-military-entertainment-complex-a-new-facet-of-information-warfare.md).
 
 Taylor, Philip M. *War and the Media – Propaganda and Persuasion in the Gulf War*. 2nd ed. (Manchester: Manchester University Press, 1998).
 

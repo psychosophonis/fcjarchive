@@ -178,7 +178,7 @@ Janell Watson is Associate Professor of French at Virginia Tech, USA. She is the
 
 ## References
 
-Barnet, Belinda. ‘The Erasure of Technology in Cultural Critique’, Fibreculture: The Journal (2003), [https://journal.fibreculture.org/issue1/issue1_barnet.html](https://journal.fibreculture.org/issue1/issue1_barnet.html).
+Barnet, Belinda. ‘The Erasure of Technology in Cultural Critique’, Fibreculture: The Journal (2003), [https://journal.fibreculture.org/issue1/issue1_barnet.html](../papers/fcj-005-the-erasure-of-technology-in-cultural-critique.md).
 
 Deleuze, Gilles. Desert Islands and Other Texts 1953-1974 (New York: Semiotext(e), 2004).
 

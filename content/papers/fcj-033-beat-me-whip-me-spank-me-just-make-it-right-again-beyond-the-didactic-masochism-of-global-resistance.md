@@ -201,8 +201,7 @@ Fagan, Robert. ‘Bananas in chains? Globalisation, labour relations and the Uni
 
 Fagan, Robert. ‘Globalisation, the WTO and ‘banana wars’: implications for Australia and the Asia-Pacific’, in *Cross-Continental Food Commodity Chains*, eds. W. Pritchard and N. Fold (Routledge: London, 2005 forthcoming).
 
-Goldfrab, Jeffrey. ‘Update 6-BBC apologises after Bhopal hoax by Dow impostor’, *Reuters News* (December 3, 2004), [https://investing.reuters.co.uk/Stocks/QuoteCompanyNewsArticle.aspx?type=company
- News&symbol=DOW.N&storyID=178247+03-Dec-2004+RTRS](https://investing.reuters.co.uk/Stocks/QuoteCompanyNewsArticle.aspx).
+Goldfrab, Jeffrey. ‘Update 6-BBC apologises after Bhopal hoax by Dow impostor’, *Reuters News* (December 3, 2004), [https://investing.reuters.co.uk/Stocks/QuoteCompanyNewsArticle.aspx?type=company News&symbol=DOW.N&storyID=178247+03-Dec-2004+RTRS](https://investing.reuters.co.uk/Stocks/QuoteCompanyNewsArticle.aspx).
 
 Gurak, Laura and Logie, John. ‘Internet Protests, from Text to Web’ in *Cyberactivism: Online activism in theory and practice*, eds. Martha McCaughey and Michael Ayers (New York and London: Routledge, 2003)
 
@@ -228,7 +227,7 @@ Macrae, Chris. ‘Will we learn Collaboration (Open Win-Win) in time?’ (posted
 
 McMahon, Peter. ‘Technology and Globalisation: An Overview’, *Prometheus* 19. 3 (2001): 211-222.
 
-Marshall, Jonathon. ‘The Online Body Breaks Out? Asence, Ghosts, Cyborgs, Gender, Polarity and Politics’, *Fibreculture* 3 (2004), [https://journal.fibreculture.org/issue3/issue3_marshall.html](https://journal.fibreculture.org/issue3/issue3_marshall.html).
+Marshall, Jonathon. ‘The Online Body Breaks Out? Asence, Ghosts, Cyborgs, Gender, Polarity and Politics’, *Fibreculture* 3 (2004), [https://journal.fibreculture.org/issue3/issue3_marshall.html](../papers/fcj-016-the-online-body-breaks-out-asence-ghosts-cyborgs-gender-polarity-and-politics.md).
 
 Murphie, Andrew. ‘Putting the Virtual back into VR’, in *A Shock to Thought: expression in the philosophy of gilles deleuze and felix guattari*, ed. Brian Massumi (London: Routledge 2002): 188-214.
 
@@ -244,7 +243,7 @@ Poster, Mark. *What’s the Matter with the Internet?* (Minneapolis: University 
 
 Ribeiro, Gustavo L. ‘Bodies and Culture in the Cyberage’, *Culture and Psychology* 4.1 (March,1998): 107-121.
 
-Roe, Phillip. ‘Textual Dreaming: Dis-Ease in the Interface’, *Fibreculture* 3 (2004), [https://journal.fibreculture.org/issue3/issue3_roe.html](https://journal.fibreculture.org/issue3/issue3_roe.html).
+Roe, Phillip. ‘Textual Dreaming: Dis-Ease in the Interface’, *Fibreculture* 3 (2004), [https://journal.fibreculture.org/issue3/issue3_roe.html](../papers/fcj-011-textual-dreaming-dis-ease-in-the-interface.md).
 
 Sadler, David. ‘Trade unions, coalitions and communities: Australia’s Construction, Forestry, Mining and Energy Union and the international stakeholder campaign against Rio Tinto’, *Geoforum* 35(2004): 35-46.
 

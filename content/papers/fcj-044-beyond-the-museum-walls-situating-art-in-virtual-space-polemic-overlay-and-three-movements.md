@@ -15,7 +15,7 @@ source_file: seven.fibreculturejournal.org/fcj-044-beyond-the-museum-walls-situa
 
 These articles have been designed in PDF will launch in Acrobat. There are two versions.. {#para2}
 
-Launch Experimental Version: [Beyond the Museum Walls: Situating Art in Virtual Space (Polemic Overlay and Three Movements)](https://journal.fibreculture.org/issue7/issue7_BtMW_FC_visualization.pdf) {#para3}
+Launch Experimental Version: Beyond the Museum Walls: Situating Art in Virtual Space (Polemic Overlay and Three Movements) {#para3}
 
 Launch Print Version: [Beyond the Museum Walls: Situating Art in Virtual Space (Polemic Overlay and Three Movements)](../media/journal.fibreculture.org/issue7/issue7_ver2_Beyond the Museum Walls.pdf) {#para4}
 

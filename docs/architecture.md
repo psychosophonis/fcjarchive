@@ -296,7 +296,20 @@ markdown.render(md) -> str
 extract.write_content(manifest, out_dir) -> ExtractReport
   Writes `content/`. Lifts authorship, date, DOI and abstract into front
   matter. An internal link it cannot map to an archive path MUST become plain
-  text, never a link to a host that is going away.
+  text, never a link to a host that is going away — and MUST be recorded,
+  with the file it was in, in `data/dropped-links.txt`.
+
+  Before a link is dropped, `make_rewriter` tries, in order: an external
+  address written without a scheme (`www.wired.com/…` -> `https://`); an FCJ
+  id in the path; an old `issueN_surname.html` address, matched to the unique
+  issue-N paper by that author (never to the file being written); an
+  institutional page's source slug; author content in the mirror the
+  inventory never collected (adopted, a `dynmed` work WHOLE); a WordPress
+  attachment page, to the one image on its host whose filename it names; a
+  recovered copy; a declared Wayback snapshot (`WAYBACK_LINKS`). Only the
+  link's target changes — its text stays exactly as printed. What survives the
+  chain is the residue that exists nowhere: `tests/test_extract.py`
+  `TestEveryInternalLinkWorksOrIsRecorded` holds the record to that exact set.
 
 generate.write_site(out_dir, content_dir) -> Report
   Renders `site/` from `content/` ALONE. MUST NOT read the mirror. Media is

@@ -149,7 +149,7 @@ Information regarding the educational uses of Second Life is available through t
 
 [back]
 
-[9] Phillip Roe develops the notion of the virtual in relationship to new media education in an essay titled ‘That-which-new-media studies-will-become’ in *Fibreculture Journal*, Issue 2, 2003. [https://journal.fibreculture.org/issue2/issue2_roe.html](https://journal.fibreculture.org/issue2/issue2_roe.html)
+[9] Phillip Roe develops the notion of the virtual in relationship to new media education in an essay titled ‘That-which-new-media studies-will-become’ in *Fibreculture Journal*, Issue 2, 2003. [https://journal.fibreculture.org/issue2/issue2_roe.html](../papers/fcj-009-that-which-new-media-studies-will-become-2.md)
 
 [back]
 

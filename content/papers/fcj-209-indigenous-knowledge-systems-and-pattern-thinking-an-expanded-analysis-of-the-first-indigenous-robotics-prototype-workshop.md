@@ -19,7 +19,7 @@ source_file: twentyeight.fibreculturejournal.org/fcj-209-indigenous-knowledge-sy
 
 ---
 
-https://fibreculturejournal.org/AbdillaFitch.mp4
+[https://fibreculturejournal.org/AbdillaFitch.mp4](../media/fibreculturejournal.org/AbdillaFitch.mp4)
 
 ### Introduction
 

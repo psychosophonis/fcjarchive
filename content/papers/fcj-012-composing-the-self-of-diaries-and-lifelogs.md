@@ -143,7 +143,7 @@ I would like to thank Eric Ketelaar for bringing the cartoon to my attention and
 
 ## References
 
-Barnet, Belinda. ‘The Erasure of Technology in Cultural Critique’, Fibreculture 1 (2003), [https://journal.fibreculture.org/issue1/issue1_barnet.html](https://journal.fibreculture.org/issue1/issue1_barnet.html)
+Barnet, Belinda. ‘The Erasure of Technology in Cultural Critique’, Fibreculture 1 (2003), [https://journal.fibreculture.org/issue1/issue1_barnet.html](../papers/fcj-005-the-erasure-of-technology-in-cultural-critique.md)
 
 Benson, Erik. ‘All Consuming Web Services’, (2003), [https://www.xml.com.lpt/a/ws/2003/05/27/allonsuming.html](https://www.xml.com.lpt/a/ws/2003/05/27/allonsuming.html)
 
@@ -191,7 +191,7 @@ Marty, Eric. L’ecriture du jour. Le journal d’André Gide. (Paris: Editions 
 
 Miller, Carolyn R. and Dawn Shepherd. ‘Blogging as Social Action: A Genre Analysis of the Weblog’ in Gurak et al. (eds), Into the Blogoshphere. Rhetoric, Community and Culture of Weblogs, (2004), [https://blog.lib.umn.edu/blogosphere/](https://blog.lib.umn.edu/blogosphere/)
 
-Milne, Esther ‘Email and Epistolary Technologies: Presence, Intimacy, Disembodiment’, Fibreculture 2 (2003), [https://journal.fibreculture.org/issue2/issue2_milne.html](https://journal.fibreculture.org/issue2/issue2_milne.html)
+Milne, Esther ‘Email and Epistolary Technologies: Presence, Intimacy, Disembodiment’, Fibreculture 2 (2003), [https://journal.fibreculture.org/issue2/issue2_milne.html](../papers/fcj-010-email-and-epistolary-technologies-presence-intimacy-disembodiment.md)
 
 Neef, Sonja. ‘Die (rechte) Schrift und die (linke) Hand’, Kodikas/Ars Semiotica 25: 1 (2002): 159-176.
 

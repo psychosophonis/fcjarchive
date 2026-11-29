@@ -12,7 +12,7 @@ source_url: https://mesh.fibreculturejournal.org/rejoinder-to-fc-20-networked-ut
 source_file: mesh.fibreculturejournal.org/rejoinder-to-fc-20-networked-utopias-and-speculative-futures/index.html
 ---
 
-*This is the first of three in a series of rejoinders commissioned from the Authors of [FC-20 Networked Utopias and Speculative Futures](../issues/20.md) ahead of a launch and workshop based on the issue, the forthcoming ‘Trolls CFP’, and the future of publishing.*
+*This is the first of three in a series of rejoinders commissioned from the Authors of [FC-20 Networked Utopias and Speculative Futures](../issues/20.md) ahead of a [launch and workshop](../README.md) based on the issue, the forthcoming [‘Trolls CFP’](https://web.archive.org/web/20121009044518/http://fibreculturejournal.org/category/cfp/), and the future of publishing.*
 
 ***This rejoinder is written by Heather Davis of Concordia University**.*
 
