@@ -27,6 +27,20 @@ HISTORY=/srv/fibreculture-history
 
 say() { printf '\n== %s\n' "$*"; }
 
+say "swap"
+# The smallest Lightsail plan has ~410 MB of memory and no swap. Serving needs
+# little, but a security upgrade that installs a kernel rebuilds the boot image,
+# runs out, and is killed mid-way — which happened on the first day, leaving
+# dpkg "interrupted" and every later upgrade, and deploy, refused. 1 GB of swap
+# gives the daily updates room; it costs disk (19 GB free), not money.
+if ! swapon --show | grep -q /swapfile; then
+  sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile
+  sudo mkswap -q /swapfile && sudo swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
+# An upgrade interrupted before this existed leaves dpkg refusing everything.
+sudo DEBIAN_FRONTEND=noninteractive dpkg --configure -a
+
 say "packages"
 if ! command -v caddy >/dev/null; then
   # Caddy's own repository: Ubuntu's package lags by several releases.
