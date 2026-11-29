@@ -46,6 +46,15 @@ To publish it, copy `site/` to any web host. To keep the journal's old links
 working, the host must also apply `site/redirects.map` — every historical URL and
 the page it now lives at, one per line.
 
+Or rebuild the whole server, redirects included, on a fresh Ubuntu 24.04
+machine:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/psychosophonis/fcjarchive/main/deploy/setup-server.sh | bash -s live
+```
+
+Use `test` instead of `live` until the journal's domains point at the machine.
+
 ## Licence
 
 The authors retain copyright in their articles, published under Creative
