@@ -190,6 +190,14 @@ nav.issues a:hover .t, nav.issues a:focus-visible .t { color: var(--hot); }
 @media (prefers-reduced-motion: reduce) {
   nav.issues a .t { transition: none; }
 }
+/* A touch screen has no hover. Worse, iOS Safari treats a hover that REVEALS
+ * something as a first tap — so with this panel every issue number needed two
+ * taps on an iPad or a landscape iPhone. Where the device cannot hover, the
+ * panel goes; the page itself names the issue it is on. */
+@media (hover: none) {
+  nav.issues { padding-bottom: .75rem; }
+  nav.issues a .t, nav.issues a[aria-current="page"] .t { display: none; }
+}
 
 /* The journal's institutional pages — who edits it, how it reviews, who
  * preserves it. In the masthead rather than the footer, because a journal's
@@ -496,21 +504,34 @@ img.banner {
   .masthead { gap: .15rem .75rem; }
   .wordmark { font-size: .95rem; }
 
-  nav.issues { padding-bottom: .5rem; gap: .15rem; }
+  /* ONE row you swipe, not four rows of boxes. Wrapped, 31 issues took the
+     whole first screen of every page before any content. A horizontally
+     scrolling strip is the pattern iOS readers already know; the fade at the
+     right edge says there is more. */
+  nav.issues {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+    padding-bottom: .6rem; gap: .25rem;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+            mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  nav.issues::-webkit-scrollbar { display: none; }
+  /* A snap point too, or snapping aligns the strip to the first issue and
+     scrolls the label out of sight. */
+  nav.issues .label { flex: 0 0 auto; scroll-snap-align: start; }
   nav.issues a {
-    min-width: 2.1rem; min-height: 2.1rem;      /* a thumb, not a word */
+    flex: 0 0 auto; scroll-snap-align: start;
+    min-width: 2.4rem; min-height: 2.4rem;      /* a thumb, not a word */
     display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--grey-2);
   }
-  /* No hover on a touch screen, so an overlay panel would never be seen and
-     would sit on top of the page when focused. It becomes a static line. */
-  nav.issues a .t { display: none; }
-  nav.issues a[aria-current="page"] .t {
-    display: block; position: static; opacity: 1;
-    padding: .5rem 0 0; white-space: normal; overflow: visible;
-    font-size: .85rem; color: var(--grey-4); order: 99; width: 100%;
-  }
-  nav.issues { flex-wrap: wrap; }
+  /* The title stays out of the strip. It once sat INSIDE the current issue's
+     box — `order` and `width:100%` only work on flex children, and the title
+     is nested in the link — so that box stretched to the full title, unwrapped,
+     and pushed every page wider than the phone: article text ran off the right
+     edge. The page's own heading names the issue. */
+  nav.issues a .t, nav.issues a[aria-current="page"] .t { display: none; }
+  nav.pages { gap: .15rem .9rem; font-size: .8rem; padding-bottom: .7rem; }
 
   ol.contents a { font-size: 1rem; }
   ol.contents li { padding: .85rem 0; }

@@ -560,10 +560,24 @@ def write_site(out_dir: str = SITE, content_dir: str = CONTENT) -> Report:
         # arriving at an issue is almost always looking for an article, and
         # making them scroll several thousand words of editorial to find the
         # list was the wrong way round.
+        # The editorial is listed FIRST in the contents, linking down to it.
+        # It stays below the list (above), so a reader looking for an article
+        # finds the list at once — but a reader scanning the contents also sees
+        # there IS an editorial, credited to the editors who wrote it.
+        if doc.body.strip():
+            eds = ", ".join(str(e).split(",")[0].strip() for e in as_list(meta.get("editors")))
+            items.insert(0,
+                '<li class="editorial-entry"><span class="id">Editorial</span>'
+                f'<a href="#editorial">{_text(theme or issue_label(number))}</a>'
+                + (f'<span class="authors">{_text(eds)}</span>' if eds else "") + "</li>")
         contents = ""
+        n_articles = sum(1 for i in items if 'class="editorial-entry"' not in i)
         if items:
             contents = ('<h2 class="sectionhead" id="contents">'
-                        f"{len(items)} articles</h2>\n"
+                        f"Editorial and {n_articles} articles</h2>\n"
+                        if 'class="editorial-entry"' in items[0] else
+                        '<h2 class="sectionhead" id="contents">'
+                        f"{n_articles} articles</h2>\n") + (
                         '<ol class="contents">\n' + "\n".join(items) + "\n</ol>")
         editorial = (
             '<h2 class="sectionhead" id="editorial">Editorial</h2>\n'

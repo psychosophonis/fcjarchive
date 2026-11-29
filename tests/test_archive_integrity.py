@@ -350,6 +350,60 @@ class TestOutputIntegrity(unittest.TestCase):
 
 
 @needs_site
+class TestTheIssuePageListsItsEditorial(unittest.TestCase):
+    """The contents come before the editorial, so a reader looking for an
+    article finds the list at once — and the editorial is the list's first
+    entry, so a reader scanning it also sees there is one."""
+
+    def test_every_issue_with_an_editorial_links_to_it_from_its_contents(self):
+        missing = []
+        issues = os.path.join(SITE_DIR, "issues")
+        for name in sorted(os.listdir(issues)):
+            path = os.path.join(issues, name, "index.html")
+            if not os.path.isfile(path):
+                continue
+            with open(path, encoding="utf-8") as fh:
+                page = fh.read()
+            if 'id="editorial"' not in page:
+                continue
+            first = page.find('<ol class="contents">')
+            entry = page.find('class="editorial-entry"')
+            if first < 0 or entry < 0 or '<a href="#editorial">' not in page[entry:entry + 400]:
+                missing.append(name)
+        self.assertEqual(missing, [], "an issue's editorial is not in its contents")
+
+
+class TestTheMenuOnATouchScreen(unittest.TestCase):
+    """Decisions taken from a phone-width render, pinned so a restyle cannot
+    quietly undo them (assets/style.css)."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, "assets", "style.css"), encoding="utf-8") as fh:
+            cls.css = fh.read()
+
+    def _block(self, query):
+        start = self.css.index(query)
+        depth, i = 0, self.css.index("{", start)
+        for j in range(i, len(self.css)):
+            depth += {"{": 1, "}": -1}.get(self.css[j], 0)
+            if depth == 0:
+                return self.css[i:j]
+        return ""
+
+    def test_no_hover_revealed_title_where_the_device_cannot_hover(self):
+        """iOS turns a hover that reveals content into a first tap: every
+        issue number needed two taps on an iPad."""
+        self.assertIn("nav.issues a .t", self._block("@media (hover: none)"))
+        self.assertIn("display: none", self._block("@media (hover: none)"))
+
+    def test_on_a_phone_the_index_is_one_row_not_a_screen_of_boxes(self):
+        phone = self._block("@media (max-width: 34rem)")
+        self.assertIn("flex-wrap: nowrap", phone)
+        self.assertIn("overflow-x: auto", phone)
+
+
+@needs_site
 class TestTheArchiveSpeaksOnlyWhereItMay(unittest.TestCase):
     """Invariant 8 and its two exceptions.
 
