@@ -10,6 +10,7 @@ ceased: 2019
 lockss_statement: LOCKSS system has permission to collect, preserve, and serve this open access Archival Unit.
 contact: fcjeditor@gmail.com
 archive_contact: matws@uow.edu.au
+archive_note: In October 2026 a PHP security scare forced the retirement of the WordPress site that had served the journal reliably for ten years. This static archive replaces it.
 ---
 
 Journal-level metadata. **This file is seeded once and then yours** — `extract.py` will not overwrite it.

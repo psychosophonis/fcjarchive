@@ -137,6 +137,15 @@ def as_list(value) -> list[str]:
 # templates
 
 
+def journal_years(journal: dict) -> str:
+    """"from 2003 to 2019", from journal.md. The pages said "since 2003"
+    for a journal that ceased in 2019."""
+    founded, ceased = journal.get("founded"), journal.get("ceased")
+    if founded and ceased:
+        return f"from {founded} to {ceased}"
+    return f"since {founded}" if founded else ""
+
+
 def issue_label(number: str) -> str:
     return "Mesh" if number == "mesh" else f"Issue {number}"
 
@@ -314,7 +323,7 @@ def shell(title: str, body: str, *, current_issue: str | None, issues: dict[str,
   {indicators(journal or {})}
   <p>A static archive of the original WordPress powered <em>The Fibreculture
   Journal</em>, a peer-reviewed open-access journal of digital media, networks
-  and culture published since 2003. Articles remain the copyright of their
+  and culture published {_text(journal_years(journal or {}))}. Articles remain the copyright of their
   authors under Creative Commons BY-NC-ND. That site ran well for over a decade
   but exposed issues of archiving, resilience and sustainability. This system
   was designed to answer that and to provide a secure archive. It is
@@ -609,13 +618,22 @@ def write_site(out_dir: str = SITE, content_dir: str = CONTENT) -> Report:
             f'<span class="n">{_text(issue_label(number))}</span>'
             f'<span class="theme">{_text(themes.get(number, ""))}</span>'
             f'<span class="count">{count} articles</span></a></li>')
+    # Why the archive exists, on its own front page — the archive's frame, not
+    # a journal page (Invariant 8). The statement is hand-maintained in
+    # journal.md, so it changes without touching code.
+    note = str(journal.get("archive_note", "")).strip()
+    repo = (f' The site and the archive are a <a href="{_attr(ARCHIVE_REPO)}">public '
+            "repository on GitHub</a>, from which both can be branched and reinstalled."
+            if ARCHIVE_REPO else "")
     front = (
         "<h1>The Fibreculture Journal</h1>\n"
         '<p class="lede">A peer-reviewed open-access journal of digital media, '
-        "networks and culture, published since 2003. This is the complete "
-        f"archive: <strong>{len(papers)} articles</strong> across "
-        f"<strong>{len(issues)} issues</strong>, with the full text also "
-        "available as plain Markdown.</p>\n"
+        f"networks and culture, published {_text(journal_years(journal))}.</p>\n"
+        '<p class="archive-note">'
+        + (f"{_text(note)} " if note else "")
+        + f"It holds the complete record: <strong>{len(papers)} articles</strong> across "
+        f"<strong>{len(issues)} issues</strong>, with the full text also as plain "
+        f"Markdown.{repo}</p>\n"
         '<ul class="issuelist">\n' + "\n".join(rows) + "\n</ul>")
     put("index.html", shell("Archive", front, current_issue=None, main_class="wide", **common,
                             description="Complete archive of The Fibreculture Journal, "

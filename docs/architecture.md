@@ -449,8 +449,20 @@ report that looks complete and one that is.
 8. **No text of the archive's own on the journal's pages.** No editorial
    notes, no provenance banners, no explanation of what the archive is. At the
    editors' instruction, and the right default regardless: an added explainer
-   is the archive speaking in the journal's voice. There are exactly two
-   exceptions, both narrow and both named here:
+   is the archive speaking in the journal's voice.
+
+   **Scope, stated 2026-11-29.** "The journal's pages" are its papers, its
+   issues and its institutional pages. The HOME PAGE and the site FOOTER are
+   the archive's own frame and may say what the archive is and why it exists —
+   they already did ("This is the complete archive…"; the footer's account of
+   the WordPress site) before this was written down. The home page carries
+   Mat's statement of why the WordPress site was retired, from `archive_note`
+   in `content/journal.md`, with the repository from which site and archive
+   can be branched and reinstalled. `tests/test_archive_integrity.py` keeps it
+   off every paper and issue page.
+
+   Within the journal's pages there are exactly two exceptions, both narrow
+   and both named here:
 
    a. The provenance line in a generated offprint, which exists to stop a new
       artifact passing as an original — see "Offprints".

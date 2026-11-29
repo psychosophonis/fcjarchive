@@ -9,6 +9,7 @@ itself and will agree with any bug they share.
 """
 from __future__ import annotations
 
+import html
 import os
 import re
 import sys
@@ -347,6 +348,42 @@ class TestOutputIntegrity(unittest.TestCase):
         rails = sum(doc.count('class="rail"') for doc in self.docs.values())
         self.assertGreater(rails, 11_500, "the journal's citation apparatus")
         self.assertLess(rails, 14_500, "apparatus numbering has come back")
+
+
+@needs_site
+class TestTheHomePageSaysWhyTheArchiveExists(unittest.TestCase):
+    """Invariant 8's scope: the home page is the archive's own frame; the
+    journal's papers and issues are not."""
+
+    def _note(self):
+        with open(os.path.join(ROOT, "content", "journal.md"), encoding="utf-8") as fh:
+            m = re.search(r"^archive_note:\s*(.+)$", fh.read(), re.M)
+        return m.group(1).strip() if m else ""
+
+    def test_the_statement_and_the_repository_are_on_the_home_page(self):
+        note = self._note()
+        self.assertTrue(note, "journal.md has no archive_note")
+        with open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8") as fh:
+            home = html.unescape(fh.read())
+        self.assertIn(note.split(".")[0], home)
+        self.assertIn("branched and reinstalled", home)
+
+    def test_the_statement_is_on_no_paper_or_issue_page(self):
+        first = self._note().split(".")[0]
+        leaked = []
+        for sub in ("papers", "issues"):
+            for d, _s, fs in os.walk(os.path.join(SITE_DIR, sub)):
+                for f in fs:
+                    if f == "index.html":
+                        with open(os.path.join(d, f), encoding="utf-8") as fh:
+                            if first in html.unescape(fh.read()):
+                                leaked.append(os.path.relpath(d, SITE_DIR))
+        self.assertEqual(leaked, [])
+
+    def test_no_page_says_the_journal_is_still_publishing(self):
+        """It said "published since 2003"; the journal ceased in 2019."""
+        with open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8") as fh:
+            self.assertNotIn("published since", fh.read())
 
 
 @needs_site
