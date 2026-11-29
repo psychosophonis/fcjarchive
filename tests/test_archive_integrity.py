@@ -18,6 +18,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_DIR = os.path.join(ROOT, "site")
+# The preserved network site, served under /history/fibreculture.org/ from the
+# fibreculture-history repository — beside this one, as on the server.
+HISTORY = os.path.join(os.path.dirname(ROOT), "fibreculture-history", "fibreculture.org")
 sys.path.insert(0, os.path.join(ROOT, "build"))
 
 import inventory  # noqa: E402
@@ -107,6 +110,14 @@ class TestOutputIntegrity(unittest.TestCase):
                     continue
                 target = unquote(urlsplit(raw).path).lstrip("/")
                 candidate = os.path.join(SITE_DIR, target)
+                # /history/fibreculture.org/ is not in site/: the server mounts
+                # it from the fibreculture-history repository (build/serve.py).
+                # Checked against THAT, where it is present beside this repo —
+                # not exempted, so a wrong history link still fails.
+                if target.startswith("history/fibreculture.org/"):
+                    if not os.path.isdir(HISTORY):
+                        continue
+                    candidate = os.path.join(HISTORY, target[len("history/fibreculture.org/"):])
                 if os.path.isdir(candidate):
                     candidate = os.path.join(candidate, "index.html")
                 if not os.path.isfile(candidate) and not os.path.isfile(
@@ -379,6 +390,19 @@ class TestTheHomePageSaysWhyTheArchiveExists(unittest.TestCase):
                             if first in html.unescape(fh.read()):
                                 leaked.append(os.path.relpath(d, SITE_DIR))
         self.assertEqual(leaked, [])
+
+    def test_the_historical_network_site_can_be_found(self):
+        """Without a link the preserved fibreculture.org is reachable only by
+        someone who already knows its address."""
+        link = 'href="/history/fibreculture.org/"'
+        with open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8") as fh:
+            home = fh.read()
+        self.assertGreaterEqual(home.count(link), 2, "home page note and footer")
+        with open(os.path.join(SITE_DIR, "papers", "fcj-001", "index.html"), encoding="utf-8") as fh:
+            footer = fh.read().split("<footer", 1)[1]
+        self.assertIn(link, footer, "every page's footer")
+        with open(os.path.join(SITE_DIR, "sitemap.xml"), encoding="utf-8") as fh:
+            self.assertNotIn("/history/", fh.read())
 
     def test_no_page_says_the_journal_is_still_publishing(self):
         """It said "published since 2003"; the journal ceased in 2019."""

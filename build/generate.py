@@ -53,6 +53,10 @@ CANONICAL_HOST = "fibreculturejournal.org"
 # footer omits the link rather than publishing a dead one, and the build says so
 # on every run. Set once the public repository existed, 2026-11-27.
 ARCHIVE_REPO = "https://github.com/psychosophonis/fcjarchive"
+# Where the preserved pre-2008 network site is served (build/serve.py, from the
+# fibreculture-history repository). Linked from the home page and the footer —
+# the archive's own frame — so it can be found without knowing the address.
+HISTORY_PATH = "/history/fibreculture.org/"
 
 
 @dataclass
@@ -331,6 +335,8 @@ def shell(title: str, body: str, *, current_issue: str | None, issues: dict[str,
   <p>The text of this archive is also published as plain Markdown, one file per
   article, so it can be downloaded, quoted and reused without this
   website.{repo_link}</p>
+  <p>The Fibreculture network’s own site, where the journal began in 2003, is
+  preserved as it was: <a href="{HISTORY_PATH}">fibreculture.org</a>.</p>
   </div>
 </footer>
 </body>
@@ -633,7 +639,8 @@ def write_site(out_dir: str = SITE, content_dir: str = CONTENT) -> Report:
         + (f"{_text(note)} " if note else "")
         + f"It holds the complete record: <strong>{len(papers)} articles</strong> across "
         f"<strong>{len(issues)} issues</strong>, with the full text also as plain "
-        f"Markdown.{repo}</p>\n"
+        f"Markdown.{repo} The Fibreculture network’s own site, where the journal "
+        f'began, is preserved as it was: <a href="{HISTORY_PATH}">fibreculture.org</a>.</p>\n'
         '<ul class="issuelist">\n' + "\n".join(rows) + "\n</ul>")
     put("index.html", shell("Archive", front, current_issue=None, main_class="wide", **common,
                             description="Complete archive of The Fibreculture Journal, "
