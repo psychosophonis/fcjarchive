@@ -951,8 +951,12 @@ where it may appear.
     sentence in the citing paper's prose that names the cited author and
     year, else its reference entry, marked; a related pair: the four words
     the two share most distinctively, from `build/related.py`); follow
-    connections, with a trail back; find, filter (no zoom or pan: the whole
-    journal stays in view); *drift* follows
+    connections, with a trail back; find, filter. On a desktop no zoom or pan: the whole journal stays in view.
+    On touch screens only (Mat: "autozoom on the section touched … only on
+    mobile"): the first tap zooms 2.6x there, later taps select, pinch zooms
+    1–6x, one finger pans while zoomed, "Whole map" resets; at 1x a drag
+    scrolls the page. On a phone the map sticks to the top while its panel
+    scrolls beneath, and a tap brings the panel up under it; *drift* follows
     real links by itself. Colour separates neighbouring ISSUES (Mat: "I prefer juxtaposition"):
     six hues cycled round the ring in an order that passed the colour-blind
     checks in light and dark, the last issue in red so the ring closes on a

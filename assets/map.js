@@ -29,7 +29,10 @@ new p5((p) => {
   let data = null, nodes = [], issues = [], links = [];
   let selected = null, hovered = null, trail = [], matches = null;
   let show = {c: true, r: true}, drift = false, driftClock = 0;
-  const view = {s: 1, x: 0, y: 0};          // fixed: the whole journal in view
+  // The whole journal in view. On touch screens only (Mat: "autozoom on the
+  // section touched and then zoom in/out … only on mobile") the view can zoom:
+  // `goal` is where it is gliding to.
+  let view = {s: 1, x: 0, y: 0}, goal = null;
   let ink, paper, hot, grey;
 
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888";
@@ -53,6 +56,7 @@ new p5((p) => {
   // A new colour every time, from a CSS string: in p5 2.x color(c) can return
   // the SAME object, so setAlpha on it faded the shared ink for every later
   // draw (the issue numbers went pale). Base colours stay plain strings.
+  const coarse = window.matchMedia("(pointer: coarse)").matches;   // touch screens
   const alpha = (c, a) => { const k = p.color(c); k.setAlpha(a); return k; };
   // Colour by issue, for JUXTAPOSITION (Mat, 2026-11-30: "I prefer
   // juxtaposition … the years don't say much"): six hues cycled round the ring
@@ -95,6 +99,9 @@ new p5((p) => {
               lx: cx + labelAt * Math.cos(a), ly: cy + labelAt * Math.sin(a), x: cx + ring * Math.cos(a), y: cy + ring * Math.sin(a),
               r: 6 + 30 * Math.sqrt(iss.words / maxIssue), papers: []};
     });
+    // On a small screen the ring is small: shrink the circles with it, or the
+    // papers pile on each other (Mat: "too condensed" on a phone).
+    const small = Math.max(0.55, Math.min(1, ring / 230));
     const byIssue = new Map(issues.map((i) => [i.n, i]));
     const counts = new Map(), seen = new Map();
     data.papers.forEach((x) => counts.set(x.issue, (counts.get(x.issue) || 0) + 1));
@@ -104,7 +111,7 @@ new p5((p) => {
       const a = iss.a + Math.PI + (2 * Math.PI * (k + 0.5)) / (counts.get(x.issue) || 1);
       const orbit = iss.r + 10 + (k % 2) * 9;
       const n = {...x, kind: "paper", i, iss, hue: iss.hue, x: iss.x + orbit * Math.cos(a), y: iss.y + orbit * Math.sin(a),
-                 r: 2.5 + 9 * Math.sqrt(x.words / maxPaper)};
+                 r: (2.5 + 9 * Math.sqrt(x.words / maxPaper)) * small};
       iss.papers.push(n);
       return n;
     });
@@ -132,6 +139,20 @@ new p5((p) => {
     p.background(paper);
     if (!data) { return; }
     if (drift && p.millis() - driftClock > 3200) { driftStep(); }
+    if (goal) {
+      for (const k of ["s", "x", "y"]) { view[k] = p.lerp(view[k], goal[k], 0.2); }
+      if (Math.abs(view.s - goal.s) < 0.003 && Math.abs(view.x - goal.x) < 0.5 && Math.abs(view.y - goal.y) < 0.5) {
+        view = {...goal}; goal = null;
+      }
+    }
+    if (coarse) {                               // gestures belong to the map only while zoomed
+      const zoomed = view.s > 1.02 || (goal && goal.s > 1.02);
+      // On the canvas itself, where the finger lands: set only on its container,
+      // the browser still took a pinch as page zoom (pointercancel; tested).
+      holder.style.touchAction = holder.querySelector("canvas").style.touchAction = zoomed ? "none" : "pan-y";
+      document.getElementById("whole").hidden = !zoomed;
+      holder.dataset.zoom = view.s.toFixed(2);  // the current zoom, readable from outside (tests)
+    }
     p.push();
     p.translate(view.x, view.y); p.scale(view.s);
     const focus = hovered || selected;
@@ -170,7 +191,7 @@ new p5((p) => {
     for (const iss of issues) {
       const on = iss === focus || iss === hovered;
       if (on) { p.noStroke(); p.fill(alpha(iss.hue, 60)); p.circle(iss.lx, iss.ly, 22); }
-      p.fill(on ? ink : grey); p.textStyle(on ? p.BOLD : p.NORMAL); p.textSize(on ? 12 : 10);
+      p.fill(on ? ink : grey); p.textStyle(on ? p.BOLD : p.NORMAL); p.textSize((on ? 12 : 10) / Math.sqrt(view.s));
       p.text(iss.label, iss.lx, iss.ly);
     }
     p.textStyle(p.NORMAL);
@@ -193,7 +214,7 @@ new p5((p) => {
     // An issue's number first (a generous 14px target): papers never steal it.
     const label = issues.find((iss) => Math.hypot(x - iss.lx, y - iss.ly) < 14);
     if (label) { return label; }
-    let best = null, bestD = 10 / view.s;
+    let best = null, bestD = (coarse ? 18 : 10) / view.s;      // a fingertip needs a bigger target
     for (const n of nodes) {
       const d = Math.hypot(x - n.x, y - n.y) - n.r;
       if (d < bestD) { best = n; bestD = d; }
@@ -203,8 +224,19 @@ new p5((p) => {
   }
 
   // ---- selecting, and the panel
+  // Zoom so that world point (wx, wy) sits at screen point (sx, sy); keep the
+  // ring from sliding off the canvas.
+  function zoomTo(s, wx, wy, sx = p.width / 2, sy = p.height / 2) {
+    s = Math.min(6, Math.max(1, s));
+    let x = sx - wx * s, y = sy - wy * s;
+    x = Math.min(0, Math.max(p.width - p.width * s, x));
+    y = Math.min(0, Math.max(p.height - p.height * s, y));
+    return {s, x, y};
+  }
+
   function select(item, from) {
     selected = item;
+    if (coarse && item && view.s > 1.02) { goal = zoomTo(view.s, item.x, item.y); }   // recentre when zoomed
     if (item && from !== "trail") {
       if (trail[trail.length - 1] !== item) { trail.push(item); }
       if (trail.length > 15) { trail.shift(); }
@@ -278,7 +310,7 @@ new p5((p) => {
       }
     });
     document.getElementById("full").addEventListener("click", toggleFull);
-    document.addEventListener("fullscreenchange", resize);
+    document.addEventListener("fullscreenchange", () => { resize(); view = {s: 1, x: 0, y: 0}; goal = null; });
     render();
     // #p=<paper slug> or #i=<issue> opens the map there: a view that can be shared.
     const deep = location.hash.match(/^#p=(.+)$/), deepIssue = location.hash.match(/^#i=(.+)$/);
@@ -304,15 +336,76 @@ new p5((p) => {
     hovered = itemAt(p.mouseX, p.mouseY);
     p.cursor(hovered ? p.HAND : p.ARROW);
   };
-  p.mousePressed = () => {
-    if (!data || !inside()) { return; }
-    const it = itemAt(p.mouseX, p.mouseY);
-    if (it) {
-      select(it);
-      // On a phone the panel sits below the map: bring it into view.
-      if (panel.getBoundingClientRect().top >= holder.getBoundingClientRect().bottom - 1) {
-        panel.scrollIntoView({behavior: "smooth", block: "start"});
-      }
+  // Select what is at a screen point; on a phone, bring the panel up beneath
+  // the map (which sticks to the top of the screen), so both stay in view.
+  function chooseAt(sx, sy) {
+    const it = itemAt(sx, sy);
+    if (!it) { return; }
+    select(it);
+    const mapBox = holder.getBoundingClientRect(), panelBox = panel.getBoundingClientRect();
+    if (panelBox.top >= mapBox.bottom - 1 && getComputedStyle(holder).position === "sticky") {
+      if (mapBox.top > 0) { window.scrollBy({top: mapBox.top, behavior: "smooth"}); }
+      panel.scrollTop = 0;
     }
+  }
+
+  p.mousePressed = () => {
+    if (!data || !inside() || coarse) { return; }      // touch screens: the pointer handlers below
+    chooseAt(p.mouseX, p.mouseY);
   };
+
+  // ---- touch: tap to zoom in on the whole map, then tap to select; pinch to
+  // zoom; one finger pans while zoomed.
+  if (coarse) {
+    // Touch events, not pointer events: with pointer events the browser took a
+    // two-finger pinch as page zoom and cancelled the map's pointers (tested).
+    // Here the map prevents the page's own gesture while it is zoomed, or
+    // whenever two fingers are on it.
+    let gesture = null;
+    const local = (t) => { const r = holder.querySelector("canvas").getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+    const zoomed = () => view.s > 1.02;
+    holder.addEventListener("touchstart", (e) => {
+      if (!data) { return; }
+      const pts = [...e.touches].map(local);
+      if (pts.length === 1) {
+        gesture = {kind: "tap", x: pts[0][0], y: pts[0][1], vx: view.x, vy: view.y, at: Date.now()};
+      } else if (pts.length === 2) {
+        e.preventDefault();
+        const [a, b] = pts, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        gesture = {kind: "pinch", d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: view.s, world: toWorld(...mid)};
+      }
+      goal = null;
+    }, {passive: false});
+    holder.addEventListener("touchmove", (e) => {
+      if (!gesture) { return; }
+      const pts = [...e.touches].map(local);
+      if (gesture.kind === "pinch" && pts.length === 2) {
+        e.preventDefault();
+        const [a, b] = pts, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        view = zoomTo(gesture.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / gesture.d, gesture.world[0], gesture.world[1], mid[0], mid[1]);
+      } else if (pts.length === 1 && zoomed()) {
+        e.preventDefault();
+        const dx = pts[0][0] - gesture.x, dy = pts[0][1] - gesture.y;
+        if (gesture.kind === "pan" || Math.hypot(dx, dy) > 8) {
+          gesture.kind = "pan";
+          view = zoomTo(view.s, (p.width / 2 - gesture.vx - dx) / view.s, (p.height / 2 - gesture.vy - dy) / view.s);
+        }
+      } else if (pts.length === 1 && Math.hypot(pts[0][0] - gesture.x, pts[0][1] - gesture.y) > 8) {
+        gesture.kind = "scroll";                // the whole map: a drag scrolls the page
+      }
+    }, {passive: false});
+    holder.addEventListener("touchend", (e) => {
+      if (gesture && gesture.kind === "tap" && e.touches.length === 0 && Date.now() - gesture.at < 500) {
+        e.preventDefault();                     // no synthetic click after the tap
+        if (view.s < 1.3) {                     // first tap on the whole map: zoom there
+          const [wx, wy] = toWorld(gesture.x, gesture.y);
+          goal = zoomTo(2.6, wx, wy, gesture.x, gesture.y);
+        } else {
+          chooseAt(gesture.x, gesture.y);
+        }
+      }
+      if (e.touches.length === 0) { gesture = null; }
+    }, {passive: false});
+    document.getElementById("whole").addEventListener("click", () => { goal = {s: 1, x: 0, y: 0}; });
+  }
 }, document.getElementById("map"));
