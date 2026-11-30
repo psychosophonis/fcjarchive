@@ -117,7 +117,14 @@ new p5((p) => {
     });
     // [a, b, kind, why]: for a citation, a cites b
     links = data.links.map(([a, b, kind, why]) => ({a: nodes[a], b: nodes[b], kind, why}));
-    if (selected) { selected = selected.kind === "paper" ? nodes[selected.i] : issues.find((s) => s.n === selected.n); }
+    // A resize rebuilds every circle: everything that points at one must point
+    // at its new self, or the old trail is drawn at the old size for ever
+    // (Mat: "on resize the links get stuck at the original size").
+    const renew = (t) => (t.kind === "paper" ? nodes[t.i] : issues.find((s) => s.n === t.n));
+    if (selected) { selected = renew(selected); }
+    trail = trail.map(renew).filter(Boolean);
+    hovered = null;
+    view = {s: 1, x: 0, y: 0}; goal = null;    // the old zoom no longer fits the new map
   }
 
   const visible = (l) => show[l.kind];
