@@ -23,42 +23,64 @@ python3 -m http.server -d site 8000
 that touches the network, and the only writer of `recovered/`. Every other
 step works offline.
 
-## State at last session close — 16 November 2026
+## State at last session close — 30 November 2026
 
-Verify passes: **240 tests, OK**, with `check-docs.sh` clean.
+Verify passes: **313 tests, OK**, `check-docs.sh` clean. Everything is
+**committed, pushed and deployed**: `main` = `origin/main` = the live server, in
+this repo and in `fibreculture-history`. Live at https://fibreculturejournal.org,
+the list archive at /history/lists/.
 
-Every stage above has been run, in that order, and the recovery is complete as
-far as the Internet Archive allows: **83 of the 85 off-domain files are in
-`recovered/`**, every one with its snapshot timestamp and sha256 in
-`recovered/MANIFEST.tsv`, and re-running `recover.py` fetches nothing. No
-figure in the archive is still remote; `audit_content.py` reports 60 hits, 0 in
-enforced categories.
+Since 16 November the archive became a usable journal site (Mat: "no longer
+strictly an archive: functionality, readability and SEO first"). Each feature
+is specified in `architecture.md`; this is only the map:
 
-**Nothing is committed to git.** `git log` says the branch has no commits, and
-the index holds a stale partial `git add` from an earlier session: of 1,124
-paths, 52 are staged-then-deleted and 10 are untracked. The next session should
-reset the index and make one initial commit of the whole tree rather than trust
-that snapshot. `content/` and `recovered/` are deliberately NOT ignored — they
-are the archive, not build output; `site/` is.
+- Navigation: authors index (editors included; `AUTHOR_ALIASES` in
+  generate.py), cited-by trails, related papers (`build/related.py` writes
+  `data/related-papers.tsv`), JSON-LD/OpenGraph metadata, "after the journal"
+  links.
+- Search: Pagefind 1.6.0, pinned (`build/search.py`); journal results grouped
+  on top; the list archive's own index merges in, off by default.
+- Discover (`/discover/`): reach from OpenAlex (`build/reach.py` writes
+  `data/reach.json`; network, run deliberately), the journal's library, words
+  arriving (`data/terms.txt`, hand-maintained), images.
+- Map (`/discover/map/`, `assets/map.js`) and Remix (`/discover/remix/`,
+  `assets/remix.js`): p5.js 2.4.0 vendored, instance mode. Both full-screen
+  their own frame. Map: touch-only zoom on phones; click empty map to let go.
+  Remix: endless; held quotes timed for reading and sized to fit with credit;
+  `#quote=N` links a sentence.
+- Home: the acknowledgement of Dr Andrew Murphie in `content/journal.md`
+  (`archive_note`), worded by Mat over several rounds. Change only on his word.
 
-Two decisions are **waiting on Mat**, and no code should move on either until he
-answers, because both are editorial rather than technical: the 13 old-domain
-`.html` citations (item 2 below) and the offprint provenance text (item 9).
+Preview locally (journal and list archive together, as the server serves them):
 
-## What the archive contains
+```
+python3 build/generate.py && python3 build/preview.py    # http://127.0.0.1:8766/
+```
 
-| | |
-|---|---|
-| Papers | 237, of which 227 of the 228 numbered articles |
-| Issues | 31 editorials, all from the mirror |
-| Authors | 235 of 237 from citation metadata |
-| Abstracts | 109 lifted into front matter |
-| Paragraph numbers | 12,461 preserved as `{#paraN}` — the main text only; 5,335 that ran on into notes, references and biographies are stripped |
-| Media | 707 files, 437 MB, hardlinked into `site/` — 83 of them recovered from the Wayback Machine |
-| Redirects | 1,766 exact rules + 33 host fallbacks, 0 unmapped |
-| Institutional pages | 3 — About, Editorial Board/Policy/Guidelines, publication status |
-| Offprints | 126 generated PDFs, for papers with no publisher PDF |
-| Pages | 274 |
+Deploy (only when Mat asks): commit, push, then on the server
+`git -C /srv/fcjarchive pull --ff-only && bash /srv/fcjarchive/deploy/setup-server.sh live`
+(ssh as `ubuntu`, key `~/Cert/LightsailDefaultKey-ap-southeast-2_2.pem`).
+`setup-server.sh` pulls both repos, builds the site and the journal search index,
+and reloads Caddy. The lists search index is committed in
+`fibreculture-history`, because the 412 MB server runs out of memory building it.
+Check afterwards that the live `?v=` script hashes match `site/`.
+
+**Waiting on Mat** (editorial, not technical; no code should move until he answers):
+
+1. The five author aliases in `generate.AUTHOR_ALIASES` (Jon/Jonathan Marshall,
+   Rowen/Rowan Wilken, Jeremy/Jeremy Wade Morris, Su/Susan Ballard,
+   Svitlana/Svetlana Matviyenko): same person in each case?
+2. `data/terms.txt`: the words tracked on the Discover page.
+3. The remix crops and juxtaposes figures under CC BY-NC-ND: is that a
+   derivative, and does it need a note or the authors' leave?
+4. In `fibreculture-history`: the reader pairings and rejoinders in
+   `tools/lists/reader.tsv`, and the 46 proposed matches in
+   `tools/lists/people.tsv` (see that repo's IMPLEMENTATION.md).
+5. From 16 November, not revisited since: items 2 (the 13 old-domain `.html`
+   citations) and 9 (offprint provenance text) below.
+
+To test on a real phone: the map's tap-to-zoom, pinch and "let go", and the
+remix in full screen.
 
 ## Working
 
@@ -77,6 +99,11 @@ answers, because both are editorial rather than technical: the 13 old-domain
   keeps its provenance.
 - `build/pdfs.py` — offprints; converts correctly, cannot render without an engine.
 - `build/generate.py` — renders `site/` from `content/` alone.
+- `build/related.py` — related papers (TF-IDF, z-scored) to `data/related-papers.tsv`.
+- `build/reach.py` — citations from OpenAlex to `data/reach.json` (network; run deliberately).
+- `build/search.py` — the pinned Pagefind index, after generate.py.
+- `build/serve.py` — the Caddyfile; `build/preview.py` — the local preview.
+- `assets/map.js`, `assets/remix.js` — the p5 sketches on the Discover pages.
 - `assets/style.css`, `assets/offprint.typ` — the design, hand-edited.
 
 **All seven spec invariants are now satisfied** except the part of 4 that

@@ -58,6 +58,8 @@ ALLOWED = {
     # Runs the pinned Pagefind over site/ after generate.py. Reads only the
     # built HTML; deletable without touching any other tool ("Search").
     "search.py": set(),
+    # Local preview of site/ and the history repo; imports no build module.
+    "preview.py": set(),
     # Writes data/related-papers.tsv from content/; generate.py reads the file,
     # never this module ("Navigation apparatus").
     "related.py": {"extract"},
