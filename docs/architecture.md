@@ -976,6 +976,10 @@ where it may appear.
     Mat, "enough time to read and sit in them … backgrounds can change"),
     FLASH (a sentence of at most 20 words, mid-size, 1.5 s + 0.3 s a word),
     BREAKDOWN (one big drifting image and a ticker).
+    About thirty figures are on hand at a time, six retired and replaced at
+    each section; held quotes do not repeat until four in five have been shown
+    (Mat: "seems to return to the same texts"). A quote and its credit are sized to fit
+    the frame (Mat: "make sure long quotes fit"); `#quote=N` opens on sentence N.
     Sentences verbatim, figures unaltered; a click holds the frame and lists
     every source. Data: `discover/remix/data.json`.
   - The map and the remix use p5.js 2.4.0, vendored in `assets/vendor/`

@@ -35,7 +35,9 @@ new p5((p) => {
 
   const isFull = () => document.fullscreenElement === holder || holder.classList.contains("sketch-fill");
   const dims = () => isFull() ? [window.innerWidth, window.innerHeight]
-                              : [holder.clientWidth, Math.round(holder.clientWidth * 9 / 16)];
+                              : [holder.clientWidth, Math.round(Math.min(holder.clientWidth * 9 / 16, window.innerHeight * 0.9))];
+  // (capped at the window's height: a phone on its side is wider than tall, and
+  // a 16:9 frame there ran past the bottom of the screen, credit and all)
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -53,7 +55,10 @@ new p5((p) => {
     held = location.hash === "#hold";        // a held frame can be linked (and tested)
     document.getElementById("full").addEventListener("click", toggleFull);
     document.addEventListener("fullscreenchange", resize);
-    begin("build");
+    // #quote=N opens on a hold of sentence N: a quote can be linked, and the
+    // longest one checked for fit.
+    const asked = location.hash.match(/^#quote=(\d+)$/);
+    if (asked && data.quotes[+asked[1]]) { quote = data.quotes[+asked[1]]; begin("hold"); } else { begin("build"); }
   };
   function resize() {
     const [w, h] = dims();
@@ -71,11 +76,33 @@ new p5((p) => {
     const [w, h] = dims(); p.resizeCanvas(w, h);
   }
 
+  // The images on hand: about thirty of the journal's figures at a time. Each
+  // new section retires the six oldest and loads new ones not already here,
+  // so over a few minutes the show passes through all of them. (It used to
+  // fill once and keep the same thirty for good: Mat, "the remix seems to
+  // return to the same texts", since held quotes follow the images.)
+  let loading = false;
   async function load(n) {
+    if (loading) { return; }                 // one loader at a time, or two race past n
+    loading = true;
     while (pool.length < n) {
-      const src = pick(data.images);
+      const have = new Set(pool.map((x) => x.src));
+      const fresh = data.images.filter((x) => !have.has(x.src));
+      const src = pick(fresh.length ? fresh : data.images);
       try { pool.push({...src, im: await p.loadImage(src.src)}); } catch (e) { /* skip a bad file */ }
     }
+    loading = false;
+  }
+
+  // Held quotes come off a deck: none is shown twice until four in five of
+  // those eligible have been, then the deck is reshuffled.
+  const shown = new Set();
+  function freshQuote(list) {
+    let left = list.filter((q) => !shown.has(q));
+    if (left.length < list.length * 0.2) { list.forEach((q) => shown.delete(q)); left = list; }
+    const q = pick(left);
+    shown.add(q);
+    return q;
   }
 
   // A panel: a rectangle of the screen showing a crop of one figure. Most
@@ -115,6 +142,7 @@ new p5((p) => {
 
   function begin(kind) {
     const now = p.millis();
+    if (pool.length >= 24) { pool.splice(0, 6); load(30); }   // rotate the images
     if (kind === "build") {
       const pattern = pick(Object.keys(PATTERNS));
       section = {kind, pattern, k: 0, end: now + (5 + Math.floor(Math.random() * 12)) * BEAT};
@@ -126,8 +154,10 @@ new p5((p) => {
       // A flash takes one of the shorter sentences, so it can still be read.
       const long = kind === "hold";
       const fits = long ? data.quotes : data.quotes.filter((q) => q.q.split(/\s+/).length <= 20);
-      const near = fits.filter((q) => panels.some((pn) => pn.url === q.url));
-      quote = near.length && Math.random() < 0.5 ? pick(near) : pick(fits.length ? fits : data.quotes);
+      const near = fits.filter((q) => !shown.has(q) && panels.some((pn) => pn.url === q.url));
+      if (!(section === null && quote)) {      // the first section may be a linked quote (#quote=N)
+        quote = near.length && Math.random() < 0.5 ? freshQuote(near) : freshQuote(fits.length ? fits : data.quotes);
+      }
       quoteStart = now;
       // Reading time, not a beat count: about 150 words a minute plus time to
       // sit with it. 12 words stay ~8 s, 40 words ~19 s. Mat: "the main or full
@@ -168,7 +198,6 @@ new p5((p) => {
       }
       nextTick += BEAT;                       // holds and breakdowns breathe on the beat
     }
-    if (pool.length > 40) { pool.splice(0, 8); }
     load(30);
   }
 
@@ -184,21 +213,55 @@ new p5((p) => {
     p.blendMode(p.BLEND);
   }
 
+  // Lines a text breaks into in a box of width w, wrapping at spaces as p5
+  // does, with the current font and size.
+  function lineCount(text, w) {
+    let lines = 1, line = "";
+    for (const word of text.split(/\s+/)) {
+      const next = line ? line + " " + word : word;
+      if (line && p.textWidth(next) > w) { lines++; line = word; } else { line = next; }
+    }
+    return lines;
+  }
+
+  // The size at which the whole sentence AND its credit fit inside the frame
+  // (Mat: "make sure long quotes fit on the page with credit"). Starts from
+  // the width-based size and steps down until both blocks fit within 90% of
+  // the height. Worked out once per quote and frame size, not every frame.
+  let fit = null;
+  function fitQuote(large, W, H, boxW) {
+    const key = quote.q + "|" + W + "|" + H + "|" + large;
+    if (fit && fit.key === key) { return fit; }
+    const credit = `${quote.authors} — ${quote.title}`.toUpperCase();
+    let size = large ? Math.max(22, Math.min(W / 18, 72)) : Math.max(18, Math.min(W / 28, 44));
+    for (;;) {
+      const small = Math.max(W < 500 ? 9 : 13, size * 0.3);   // the credit: small, but readable
+      p.textFont("IBM Plex Sans"); p.textStyle(p.BOLD); p.textSize(size);
+      const lines = lineCount("“" + quote.q + "”", boxW);
+      p.textFont("IBM Plex Mono"); p.textStyle(p.NORMAL); p.textSize(small);
+      const creditLines = lineCount(credit, boxW);
+      const height = lines * size * 1.12 + 22 + creditLines * small * 1.25 + 12;
+      if (height <= H * 0.9 || size <= 9) { fit = {key, size, small, lines, credit, height}; return fit; }
+      size *= 0.92;
+    }
+  }
+
   function drawQuote(large) {
     // One whole sentence, its words arriving over the first second.
     const W = p.width, H = p.height, words = quote.q.split(/\s+/);
     const shown = held ? words.length : Math.min(words.length, Math.ceil((p.millis() - quoteStart) / 1000 * words.length) + 1);
     const text = words.slice(0, shown).join(" ");
-    const size = large ? Math.max(22, Math.min(W / 18, 72)) : Math.max(18, Math.min(W / 28, 44));
     const boxW = W * (large ? 0.78 : 0.6);
+    const {size, small, lines, credit, height} = fitQuote(large, W, H, boxW);
+    // The flash box sits right of centre but never past the right edge.
+    const x = large ? W * 0.07 : Math.min(W * 0.32, W - boxW - 36 - W * 0.03);
+    const y = Math.max(H * 0.05 + 18, (H - height) / 2 + 18);
+    p.noStroke(); p.fill(0, 200); p.rect(x, y - 18, boxW + 36, height + 18);
     p.textFont("IBM Plex Sans"); p.textStyle(p.BOLD); p.textSize(size); p.textLeading(size * 1.12);
     p.textAlign(p.LEFT, p.TOP);
-    const lines = Math.ceil(p.textWidth(quote.q) / boxW) + 1;
-    const x = large ? W * 0.07 : W * 0.32, y = Math.max(H * 0.08, (H - lines * size * 1.12) / 2);
-    p.noStroke(); p.fill(0, 200); p.rect(x, y - 18, boxW + 36, lines * size * 1.12 + 30);
     p.fill(255); p.text("“" + text + (shown === words.length ? "”" : ""), x + 18, y, boxW);
-    p.textFont("IBM Plex Mono"); p.textStyle(p.NORMAL); p.textSize(Math.max(11, size * 0.28));
-    p.fill(PINK); p.text(`${quote.authors} — ${quote.title}`.toUpperCase(), x + 18, y + lines * size * 1.12 + 22, boxW);
+    p.textFont("IBM Plex Mono"); p.textStyle(p.NORMAL); p.textSize(small); p.textLeading(small * 1.25);
+    p.fill(PINK); p.text(credit, x + 18, y + lines * size * 1.12 + 22, boxW);
   }
 
   function drawTexts() {
