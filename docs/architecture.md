@@ -959,15 +959,16 @@ where it may appear.
     contrast; pink stays the interaction colour; the issue numbers, not the
     colours, identify issues. `#p=<paper slug>` opens on that paper. Data:
     `discover/map/data.json`.
-  - *Remix* (`discover/remix/`, `assets/remix.js`; Mat: "a VJ remix with
-    quotes and images juxtaposed and selectable … full screen", then "more
-    cut", "more layers", "rhythm and variation"): a collage of the journal's
-    figures as hard-edged panels in blend modes, no panning or zooming, on a
-    fixed 128 bpm. It alternates a BUILD (6–20 beats of quick grabs, one to
-    three words, on half or quarter beats) with a HOLD (one whole sentence
-    set large, its source beneath, 3.5–9 s by length). Sentences verbatim,
-    figures unaltered; a click holds the frame and lists every source.
-    Data: `discover/remix/data.json`.
+  - *Remix* (`discover/remix/`, `assets/remix.js`; Mat, over several rounds:
+    juxtaposed and selectable, full screen; "more cut"; "more layers";
+    "rhythm and variation"; "some drifting … vary it up"): panels of the
+    journal's figures in blend modes, most drifting slowly, more in holds; a
+    chain of sections, each with its own rhythm: BUILD (quick grabs of one to
+    three words, in a straight, accelerating, stutter or syncopated pattern at
+    128 bpm), HOLD (one whole sentence large, 3.5–9 s), FLASH (a mid-size
+    quote for a breath), BREAKDOWN (one big drifting image and a ticker).
+    Sentences verbatim, figures unaltered; a click holds the frame and lists
+    every source. Data: `discover/remix/data.json`.
   - The map and the remix use p5.js 2.4.0, vendored in `assets/vendor/`
     (pinned; source and sha256 in its README), on those two pages only: the
     second and third exceptions to the no-JavaScript default, after search.

@@ -1,35 +1,37 @@
 // Fibreculture Journal archive - created by Mathew Wall-Smith. Apache-2.0; see NOTICE.
 //
 // The remix (architecture.md, "Discover"): the journal as an upbeat collage.
-// Mat, 2026-11-30, three rounds: "quotes and images juxtaposed and selectable,
-// full screen"; "less floaty, more cut"; "no options … not Ken Burns … more
-// layers and juxtapositions … upbeat".
+// Mat, 2026-11-30, over several rounds: "quotes and images juxtaposed and
+// selectable, full screen"; "less floaty, more cut"; "not Ken Burns … more
+// layers"; "fast sequence of grab texts leading to longer hold with larger
+// quotes"; "some drifting is fine throughout … vary it up rhythmically".
 //
-// No panning or zooming. Up to seven of the journal's figures sit as hard-edged
-// panels in blend modes; on every beat (128 bpm, fixed) one or two are swapped,
-// so the collage never stops changing and never cuts to black. Fragments of
-// sentences from several papers at once: solid blocks, outlined giants, type
-// turned on its side, and ticker lines running across. Every eighth beat a
-// drop: a flash and half the panels replaced.
+// Panels of the journal's figures, hard-edged, in blend modes; most drift
+// slowly, more so during a hold. The show is a chain of SECTIONS, each with its
+// own rhythm, so it never settles into one pulse:
 //
-// Everything is the journal's own: figures unaltered (cropped to a panel, not
-// stretched), sentences verbatim. A click holds the frame and lists the source
-// of every panel and fragment on screen; click one to read it.
+//   build      quick grabs (one to three words) and panel swaps, in one of
+//              four patterns: straight, accelerating, stutter, syncopated
+//   hold       one whole sentence set large over drifting panels
+//   flash      a short hold: a mid-size quote for a breath
+//   breakdown  quiet: one big drifting image and a ticker
 //
-// Full screen takes the sketch's own container, never the page.
+// Everything is the journal's own: figures unaltered (cropped, scaled, never
+// stretched), sentences verbatim. A click holds the frame and lists every
+// source on it; click one to read it.
+//
+// Full screen takes the sketch's own container, never the page; where the
+// browser cannot (iPhone Safari), the sketch fills the window.
 // Instance mode, like map.js: p5's global names stay p5's.
 
 new p5((p) => {
   const holder = document.getElementById("remix");
   const BEAT = 60000 / 128;
   const PINK = [255, 46, 147];
-  let data = null, pool = [], panels = [], texts = [], beat = 0, last = 0, held = false, sources = [];
-  let ground = [0, 0, 0], flash = 0;
-  // The rhythm (Mat: "fast sequence of grab texts leading to longer hold with
-  // larger quotes"): a BUILD of quick grabs, then a HOLD on one whole sentence.
-  let phase = "build", phaseEnd = 0, tick = BEAT / 2, focusQuote = null, holdStart = 0;
+  let data = null, pool = [], panels = [], texts = [], held = false, sources = [];
+  let ground = [0, 0, 0], flash = 0, beat = 0;
+  let section = null, nextTick = 0, quote = null, quoteStart = 0;
 
-  // Full screen where the browser allows it; else (iPhone Safari) fill the window.
   const isFull = () => document.fullscreenElement === holder || holder.classList.contains("sketch-fill");
   const dims = () => isFull() ? [window.innerWidth, window.innerHeight]
                               : [holder.clientWidth, Math.round(holder.clientWidth * 9 / 16)];
@@ -46,10 +48,11 @@ new p5((p) => {
     await load(3);                           // start on three images; the rest load behind the show
     load(30);
     for (let i = 0; i < 5; i++) { panels.push(panel()); }
-    for (let i = 0; i < 3; i++) { texts.push(fragment()); }
+    texts = [fragment(), fragment()];
     held = location.hash === "#hold";        // a held frame can be linked (and tested)
     document.getElementById("full").addEventListener("click", toggleFull);
     document.addEventListener("fullscreenchange", resize);
+    begin("build");
   };
   function resize() {
     const [w, h] = dims();
@@ -74,24 +77,26 @@ new p5((p) => {
     }
   }
 
-  // A panel: a rectangle of the screen showing a crop of one figure.
-  function panel() {
+  // A panel: a rectangle of the screen showing a crop of one figure. Most
+  // drift; `big` panels (holds, breakdowns) are larger and drift a little more.
+  function panel(big = false) {
     const W = p.width, H = p.height, src = pick(pool);
-    const w = W * rnd(0.22, 0.7), h = H * rnd(0.25, 0.8);
+    const w = W * (big ? rnd(0.5, 0.95) : rnd(0.22, 0.7)), h = H * (big ? rnd(0.55, 1) : rnd(0.25, 0.8));
     const im = src.im, s = Math.max(w / im.width, h / im.height);
     const sw = w / s, sh = h / s;
+    const drift = Math.random() < 0.7 ? (big ? 0.5 : 0.25) : 0;
     return {...src, x: rnd(-0.05, 0.95) * W - w / 2, y: rnd(-0.05, 0.95) * H - h / 2, w, h,
             sx: rnd(0, im.width - sw), sy: rnd(0, im.height - sh), sw, sh,
+            vx: rnd(-1, 1) * drift, vy: rnd(-1, 1) * drift,
             blend: pick([p.BLEND, p.BLEND, p.SCREEN, p.MULTIPLY, p.DIFFERENCE, p.LIGHTEST]),
             mono: Math.random() < 0.25};
   }
 
   // A fragment: a few words cut from a sentence, in one of four kinds.
-  function fragment() {
+  function fragment(kind = pick(["block", "block", "giant", "side", "ticker"])) {
     const W = p.width, H = p.height, q = pick(data.quotes), words = q.q.split(/\s+/);
     const n = Math.min(words.length, 1 + Math.floor(Math.random() * 3));      // grabs: one to three words
     const at = Math.floor(Math.random() * Math.max(1, words.length - n));
-    const kind = pick(["block", "block", "giant", "side", "ticker"]);
     const size = {block: rnd(0.035, 0.07), giant: rnd(0.11, 0.2), side: rnd(0.04, 0.07), ticker: 0.035}[kind] * W;
     const text = kind === "ticker" ? q.q.toUpperCase() + "   •   " : words.slice(at, at + n).join(" ").toUpperCase();
     return {...q, kind, text, size, x: rnd(0.02, 0.6) * W,
@@ -99,69 +104,89 @@ new p5((p) => {
             pink: Math.random() < 0.35, speed: rnd(3, 7) * (Math.random() < 0.5 ? 1 : -1)};
   }
 
-  function startBuild() {
-    phase = "build";
-    const beats = 6 + Math.floor(Math.random() * 15);
-    tick = BEAT / (Math.random() < 0.35 ? 4 : 2);              // half or quarter beats: the speed varies
-    phaseEnd = p.millis() + beats * BEAT;
-    flash = 2;
-    if (Math.random() < 0.5) { ground = pick([[0, 0, 0], [0, 0, 0], PINK, [245, 245, 240]]); }
+  // ---- the sections and their rhythms
+  const PATTERNS = {
+    straight: (k) => BEAT / 2,
+    accelerating: (k) => Math.max(BEAT / 4, BEAT * Math.pow(0.86, k)),
+    stutter: (k) => (k % 5 === 4 ? BEAT * 1.5 : BEAT / 4),
+    syncopated: (k) => (k % 2 ? BEAT * 0.25 : BEAT * 0.75),
+  };
+
+  function begin(kind) {
+    const now = p.millis();
+    if (kind === "build") {
+      const pattern = pick(Object.keys(PATTERNS));
+      section = {kind, pattern, k: 0, end: now + (5 + Math.floor(Math.random() * 12)) * BEAT};
+      flash = 2;
+      if (Math.random() < 0.5) { ground = pick([[0, 0, 0], [0, 0, 0], PINK, [245, 245, 240]]); }
+      if (!texts.length) { texts = [fragment(), fragment()]; }
+    } else if (kind === "hold" || kind === "flash") {
+      // Half the time the sentence comes from a paper whose image is on screen.
+      const near = data.quotes.filter((q) => panels.some((pn) => pn.url === q.url));
+      quote = near.length && Math.random() < 0.5 ? pick(near) : pick(data.quotes);
+      quoteStart = now;
+      const words = quote.q.split(/\s+/).length;
+      const long = kind === "hold";
+      section = {kind, end: now + (long ? Math.min(9000, Math.max(3500, words * 330)) : rnd(1200, 2000))};
+      panels = Array.from({length: long ? 3 : 2}, () => panel(true));
+      texts = [];
+    } else {                                   // breakdown: one big drifting image and a ticker
+      section = {kind, end: now + rnd(2500, 4500)};
+      panels = [panel(true)];
+      texts = [fragment("ticker")];
+    }
+    nextTick = now;
   }
 
-  function startHold() {
-    phase = "hold";
-    // Half the time the sentence comes from a paper whose image is on screen.
-    const near = data.quotes.filter((q) => panels.some((pn) => pn.url === q.url));
-    focusQuote = near.length && Math.random() < 0.5 ? pick(near) : pick(data.quotes);
-    const words = focusQuote.q.split(/\s+/).length;
-    holdStart = p.millis();
-    phaseEnd = holdStart + Math.min(9000, Math.max(3500, words * 330));
-    panels = [panel(), panel(), panel()].map((pn) => ({...pn, w: pn.w * 1.3, h: pn.h * 1.3}));
-    texts = [];
+  function after(kind) {
+    if (kind !== "build") { return "build"; }
+    const r = Math.random();
+    return r < 0.55 ? "hold" : r < 0.82 ? "flash" : "breakdown";
   }
 
   function onTick() {
     beat++;
-    if (phase === "build") {
+    if (section.kind === "build") {
       const swaps = 1 + (Math.random() < 0.5 ? 1 : 0);
       for (let i = 0; i < swaps; i++) { panels[Math.floor(Math.random() * panels.length)] = panel(); }
       if (panels.length < 7 && Math.random() < 0.4) { panels.push(panel()); }
       if (texts.length < 6) { texts.push(fragment()); } else { texts[Math.floor(Math.random() * texts.length)] = fragment(); }
-      if (Math.random() < 0.12) { flash = 1; }
-      if (p.millis() >= phaseEnd) { startHold(); }
-    } else if (p.millis() >= phaseEnd) {
-      startBuild();
-      texts = [fragment(), fragment()];
+      if (Math.random() < 0.1) { flash = 1; }
+      nextTick += PATTERNS[section.pattern](section.k++);
+    } else {
+      nextTick += BEAT;                       // holds and breakdowns breathe on the beat
     }
     if (pool.length > 40) { pool.splice(0, 8); }
     load(30);
   }
 
-  function drawHold() {
-    // One whole sentence, large, its words arriving over the first second.
-    const W = p.width, H = p.height, words = focusQuote.q.split(/\s+/);
-    const shown = held ? words.length : Math.min(words.length, Math.ceil((p.millis() - holdStart) / 1000 * words.length) + 1);
-    const text = words.slice(0, shown).join(" ");
-    const size = Math.max(22, Math.min(W / 18, 72)), boxW = W * 0.78;
-    p.textFont("IBM Plex Sans"); p.textStyle(p.BOLD); p.textSize(size); p.textLeading(size * 1.12);
-    p.textAlign(p.LEFT, p.TOP);
-    const lines = Math.ceil(p.textWidth(focusQuote.q) / boxW) + 1;
-    const y = Math.max(H * 0.08, (H - lines * size * 1.12) / 2);
-    p.noStroke(); p.fill(0, 200); p.rect(W * 0.07, y - 18, boxW + 36, lines * size * 1.12 + 30);
-    p.fill(255); p.text("\u201C" + text + (shown === words.length ? "\u201D" : ""), W * 0.07 + 18, y, boxW);
-    p.textFont("IBM Plex Mono"); p.textStyle(p.NORMAL); p.textSize(Math.max(12, size * 0.28));
-    p.fill(PINK); p.text(`${focusQuote.authors} \u2014 ${focusQuote.title}`.toUpperCase(), W * 0.07 + 18,
-                         y + lines * size * 1.12 + 22, boxW);
-  }
-
+  // ---- drawing
   function drawPanels() {
     for (const pn of panels) {
+      if (!held) { pn.x += pn.vx; pn.y += pn.vy; }
       p.blendMode(pn.blend);
       if (pn.mono) { p.tint(PINK[0], PINK[1], PINK[2]); }
       p.image(pn.im, pn.x, pn.y, pn.w, pn.h, pn.sx, pn.sy, pn.sw, pn.sh);
       p.noTint();
     }
     p.blendMode(p.BLEND);
+  }
+
+  function drawQuote(large) {
+    // One whole sentence, its words arriving over the first second.
+    const W = p.width, H = p.height, words = quote.q.split(/\s+/);
+    const shown = held ? words.length : Math.min(words.length, Math.ceil((p.millis() - quoteStart) / 1000 * words.length) + 1);
+    const text = words.slice(0, shown).join(" ");
+    const size = large ? Math.max(22, Math.min(W / 18, 72)) : Math.max(18, Math.min(W / 28, 44));
+    const boxW = W * (large ? 0.78 : 0.6);
+    p.textFont("IBM Plex Sans"); p.textStyle(p.BOLD); p.textSize(size); p.textLeading(size * 1.12);
+    p.textAlign(p.LEFT, p.TOP);
+    const lines = Math.ceil(p.textWidth(quote.q) / boxW) + 1;
+    const x = large ? W * 0.07 : W * 0.32, y = Math.max(H * 0.08, (H - lines * size * 1.12) / 2);
+    p.noStroke(); p.fill(0, 200); p.rect(x, y - 18, boxW + 36, lines * size * 1.12 + 30);
+    p.fill(255); p.text("“" + text + (shown === words.length ? "”" : ""), x + 18, y, boxW);
+    p.textFont("IBM Plex Mono"); p.textStyle(p.NORMAL); p.textSize(Math.max(11, size * 0.28));
+    p.fill(PINK); p.text(`${quote.authors} — ${quote.title}`.toUpperCase(), x + 18, y + lines * size * 1.12 + 22, boxW);
   }
 
   function drawTexts() {
@@ -196,17 +221,21 @@ new p5((p) => {
     // Every panel and fragment on screen, once each: one line per source.
     sources = [];
     const seen = new Set(), items = [];
-    const said = phase === "hold" && focusQuote ? [{label: "TEXT", ...focusQuote}] : texts.map((t) => ({label: "TEXT", ...t}));
+    const said = quote && (section.kind === "hold" || section.kind === "flash")
+      ? [{label: "TEXT", ...quote}] : texts.map((t) => ({label: "TEXT", ...t}));
     for (const s of [...said, ...panels.map((x) => ({label: "IMAGE", ...x}))]) {
       if (!seen.has(s.label + s.url)) { seen.add(s.label + s.url); items.push(s); }
     }
     p.textFont("IBM Plex Sans"); p.textSize(14); p.textAlign(p.LEFT, p.CENTER);
-    const maxW = p.width - 40;
+    const maxW = p.width - 40, tail = "  →", cut = "…  →";
     let y = 16;
     for (const s of items.slice(0, Math.floor((p.height - 32) / 36))) {
       p.textStyle(p.BOLD); const lw = p.textWidth(s.label) + 12; p.textStyle(p.NORMAL);
-      let line = `${s.title} — ${s.authors}  →`;
-      while (line.length > 8 && lw + p.textWidth(line) + 24 > maxW) { line = line.slice(0, -4) + "…  →"; }
+      // Shorten the TEXT, then add the ending once. (An earlier version cut four
+      // characters and added four back, looped for ever on a long title, and
+      // froze the page: "clicking on the remix seems to kill it".)
+      let base = `${s.title} — ${s.authors}`, line = base + tail;
+      while (base.length > 4 && lw + p.textWidth(line) + 24 > maxW) { base = base.slice(0, -2); line = base + cut; }
       const w = lw + p.textWidth(line) + 24;
       p.noStroke(); p.fill(255); p.rect(16, y, w, 30);
       p.fill(PINK); p.textStyle(p.BOLD); p.text(s.label, 28, y + 15);
@@ -217,25 +246,34 @@ new p5((p) => {
   }
 
   p.draw = () => {
-    if (!panels.length) { p.background(0); return; }
-    if (!phaseEnd) { startBuild(); }
-    const period = phase === "build" ? tick : BEAT;
-    if (!held && p.millis() - last >= period) { last = p.millis(); onTick(); }
+    if (!section) { p.background(0); return; }
+    const now = p.millis();
+    if (!held) {
+      if (now >= section.end) { begin(after(section.kind)); }
+      while (nextTick <= now) { onTick(); }
+    }
     p.background(...ground);
     drawPanels();
-    if (phase === "hold") { drawHold(); } else { drawTexts(); }
+    if (section.kind === "hold") { drawQuote(true); }
+    else if (section.kind === "flash") { drawQuote(false); }
+    else { drawTexts(); }
     if (flash > 0 && !held) { p.noStroke(); p.fill(flash % 2 ? 255 : PINK); p.rect(0, 0, p.width, p.height); flash--; }
     if (held) { showSources(); }
   };
 
   p.mousePressed = () => {
-    if (!panels.length || p.mouseX < 0 || p.mouseY < 0 || p.mouseX > p.width || p.mouseY > p.height) { return; }
+    if (!section || p.mouseX < 0 || p.mouseY < 0 || p.mouseX > p.width || p.mouseY > p.height) { return; }
     if (held) {
       const hit = sources.find((s) => p.mouseX >= s.x && p.mouseX <= s.x + s.w && p.mouseY >= s.y && p.mouseY <= s.y + s.h);
       if (hit) { window.location.href = hit.url; return; }
     }
     held = !held;
+    if (!held) {                                // resume where the clock now is: no burst of missed ticks
+      const pause = p.millis() - heldAt;
+      section.end += pause; nextTick += pause; quoteStart += pause;
+    } else { heldAt = p.millis(); }
   };
+  let heldAt = 0;
 
   p.keyPressed = () => { if (p.key === "f") { toggleFull(); } };
 }, document.getElementById("remix"));

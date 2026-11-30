@@ -85,8 +85,13 @@ if ! "$PAGEFIND" --version 2>/dev/null | grep -q "$PAGEFIND_VERSION"; then
 fi
 export PAGEFIND
 python3 "$ARCHIVE/build/search.py" || echo "journal search index NOT built" >&2
-[[ -d "$HISTORY/lists" ]] && { python3 "$ARCHIVE/build/search.py" --site "$HISTORY/lists" --glob '**/*.html' \
-  --out "$HISTORY/lists/pagefind" || echo "lists search index NOT built" >&2; }
+# The lists' index is committed in fibreculture-history (built where memory
+# allows): Pagefind needs more than this server's 412 MB for 5,635 pages and
+# was killed by the kernel (2026-11-30). Built here only if it is missing.
+if [[ -d "$HISTORY/lists" && ! -f "$HISTORY/lists/pagefind/pagefind-entry.json" ]]; then
+  python3 "$ARCHIVE/build/search.py" --site "$HISTORY/lists" --glob '**/*.html' \
+    --out "$HISTORY/lists/pagefind" || echo "lists search index NOT built" >&2
+fi
 
 say "config ($MODE)"
 args=(--site-root "$ARCHIVE/site" --legacy-dir "$HISTORY/fibreculture.org")
