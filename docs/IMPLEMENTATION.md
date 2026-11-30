@@ -67,9 +67,10 @@ Check afterwards that the live `?v=` script hashes match `site/`.
 
 **Waiting on Mat** (editorial, not technical; no code should move until he answers):
 
-1. The five author aliases in `generate.AUTHOR_ALIASES` (Jon/Jonathan Marshall,
-   Rowen/Rowan Wilken, Jeremy/Jeremy Wade Morris, Su/Susan Ballard,
-   Svitlana/Svetlana Matviyenko): same person in each case?
+1. ~~The five author aliases~~ — **confirmed 2026-12-01 (Mat): one person
+   each.** Where a variant is not an abbreviation, one form is a mistake, so
+   the alias folds into the correct one: Matviyenko was reversed to Svitlana
+   (her author page moved from `/authors/svetlana-matviyenko/`).
 2. `data/terms.txt`: the words tracked on the Discover page.
 3. The remix crops and juxtaposes figures under CC BY-NC-ND: is that a
    derivative, and does it need a note or the authors' leave?

@@ -26,6 +26,9 @@ class Pieces(unittest.TestCase):
     def test_aliases_join_one_author_and_leave_others_apart(self):
         self.assertEqual(G.author_slug("Rowen Wilken"), G.author_slug("Rowan Wilken"))
         self.assertEqual(G.author_slug("Jon Marshall"), "jonathan-marshall")
+        # a misspelling folds into the form the author's own papers use, never the reverse
+        self.assertEqual(G.author_name("Svetlana Matviyenko"), "Svitlana Matviyenko")
+        self.assertEqual(G.author_name("Rowen Wilken"), "Rowan Wilken")
         self.assertNotEqual(G.author_slug("Glen Fuller"), G.author_slug("Gillian Fuller"))
         self.assertTrue(all(reason for _, reason in G.AUTHOR_ALIASES.values()))   # every alias says why
 

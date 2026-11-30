@@ -533,8 +533,9 @@ AUTHOR_ALIASES = {
     "Jeremy Morris": ("Jeremy Wade Morris",
                       "FCJ-087 (McGill, doctoral) and FCJ-181 (Wisconsin-Madison): one scholar"),
     "Su Ballard": ("Susan Ballard", "issue editor credited under both forms of her name"),
-    "Svitlana Matviyenko": ("Svetlana Matviyenko",
-                            "two transliterations of one issue editor's name"),
+    "Svetlana Matviyenko": ("Svitlana Matviyenko",
+                            "misspelt once, in issue 25's editor list beside the right form; "
+                            "Svitlana in her own FCJ-179 and FCJ-184 and every citation"),
 }
 # A citation by number names an FCJ paper as FCJ-050, FCJ 050 or FCJ050.
 FCJ_NUMBER = re.compile(r"\bFCJ[- ]?(\d{3})\b")
