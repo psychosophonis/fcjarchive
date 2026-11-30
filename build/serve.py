@@ -143,7 +143,7 @@ def map_block(entries: dict[str, str], default: str = '""') -> list[str]:
     return out
 
 
-def build(*, site_root: str, history_root: str | None, legacy_dir: str | None,
+def build(*, site_root: str, history_root: str | None, legacy_dir: str | None, lists_root: str | None = None,
           local_port: int | None) -> tuple[str, dict]:
     with open(os.path.join(CONTENT, "redirects.json"), encoding="utf-8") as fh:
         rmap = json.load(fh)
@@ -190,6 +190,15 @@ def build(*, site_root: str, history_root: str | None, legacy_dir: str | None,
                   f"\t\troot * {history_root}",
                   '\t\theader X-Robots-Tag "noindex, nofollow"',
                   "\t\t@hidden path " + hidden, "\t\trespond @hidden 404",
+                  "\t\tfile_server", "\t}"]
+    if lists_root:
+        # The network's mailing-list archive (fibreculture-history/lists),
+        # linked from the journal's header row. History like fibreculture.org:
+        # noindex, in no sitemap. Its search index (lists/pagefind/) is built
+        # on the server by search.py and served like any file.
+        lines += ["\thandle_path /history/lists/* {",
+                  f"\t\troot * {lists_root}",
+                  '\t\theader X-Robots-Tag "noindex, nofollow"',
                   "\t\tfile_server", "\t}"]
     # The map's contract (`note` in redirects.json): exact first, then the
     # host's fallback, otherwise 404. The apex has a fallback too, applied only
@@ -243,11 +252,15 @@ def main() -> int:
     ap.add_argument("--site-root", default=SITE, help="where site/ is on the server")
     ap.add_argument("--legacy-dir", help="the rescued legacy site, to write its redirects")
     ap.add_argument("--history-root", help="where that copy is on the server (default: --legacy-dir)")
+    ap.add_argument("--lists-root", help="the list archive on the server (default: lists/ beside the history copy)")
     ap.add_argument("--local", type=int, metavar="PORT", help="plain HTTP on PORT, for testing")
     a = ap.parse_args()
     history = a.history_root or (os.path.abspath(a.legacy_dir) if a.legacy_dir else None)
+    lists = a.lists_root or (os.path.join(os.path.dirname(history.rstrip("/")), "lists") if history else None)
+    if lists and not os.path.isdir(lists):
+        lists = None
     text, stats = build(site_root=os.path.abspath(a.site_root),
-                        history_root=history,
+                        history_root=history, lists_root=lists,
                         legacy_dir=a.legacy_dir, local_port=a.local)
     sys.stdout.write(text + "\n")
     print("serve: " + ", ".join(f"{k} {v}" for k, v in stats.items()), file=sys.stderr)

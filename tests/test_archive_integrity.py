@@ -21,6 +21,7 @@ SITE_DIR = os.path.join(ROOT, "site")
 # The preserved network site, served under /history/fibreculture.org/ from the
 # fibreculture-history repository — beside this one, as on the server.
 HISTORY = os.path.join(os.path.dirname(ROOT), "fibreculture-history", "fibreculture.org")
+LISTS = os.path.join(os.path.dirname(ROOT), "fibreculture-history", "lists")
 sys.path.insert(0, os.path.join(ROOT, "build"))
 
 import inventory  # noqa: E402
@@ -118,6 +119,11 @@ class TestOutputIntegrity(unittest.TestCase):
                     if not os.path.isdir(HISTORY):
                         continue
                     candidate = os.path.join(HISTORY, target[len("history/fibreculture.org/"):])
+                # The list archive likewise: mounted from fibreculture-history/lists.
+                if target.startswith("history/lists/"):
+                    if not os.path.isdir(LISTS):
+                        continue
+                    candidate = os.path.join(LISTS, target[len("history/lists/"):])
                 if os.path.isdir(candidate):
                     candidate = os.path.join(candidate, "index.html")
                 if not os.path.isfile(candidate) and not os.path.isfile(
@@ -217,10 +223,13 @@ class TestOutputIntegrity(unittest.TestCase):
         Counted outside `media/`. That directory holds AUTHOR content served
         as published — FCJ-062's interactive work carries its own
         `fibre_style.css` — which is part of a work, not the site's design.
+        Nor inside `search/pagefind/`: the search tool's own generated files
+        ("Search"), styled from style.css through its variables.
         """
         self.assertTrue(os.path.isfile(os.path.join(SITE_DIR, "assets", "style.css")))
         media = os.path.join(SITE_DIR, "media")
-        css = [f for d, _s, fs in os.walk(SITE_DIR) if not d.startswith(media)
+        pagefind = os.path.join(SITE_DIR, "search", "pagefind")
+        css = [f for d, _s, fs in os.walk(SITE_DIR) if not d.startswith((media, pagefind))
                for f in fs if f.endswith(".css")]
         self.assertEqual(len(css), 1, "exactly one stylesheet")
 

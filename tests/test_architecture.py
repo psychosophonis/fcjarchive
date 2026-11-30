@@ -55,6 +55,15 @@ ALLOWED = {
     # `extract` only for the format contract, like pdfs.py; never the mirror.
     "serve.py": {"extract"},
     "generate.py": {"extract", "markdown"},
+    # Runs the pinned Pagefind over site/ after generate.py. Reads only the
+    # built HTML; deletable without touching any other tool ("Search").
+    "search.py": set(),
+    # Writes data/related-papers.tsv from content/; generate.py reads the file,
+    # never this module ("Navigation apparatus").
+    "related.py": {"extract"},
+    # The second network tool (with recover.py): OpenAlex -> data/reach.json.
+    # Never imported by the build; generate.py reads only its file.
+    "reach.py": {"extract"},
 }
 
 # Only these may read the crawled mirror. Everything else works from `content/`.

@@ -569,3 +569,137 @@ p.archive-contact {
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+/* ---- Navigation apparatus (architecture.md, Invariant 8 "Voice and apparatus")
+ * Generated links, set apart from the article: smaller, ruled off, no prose. */
+/* The About row also carries Discover, Authors, Search, then the list archive,
+ * set a little apart: the journal's tools, then its history. */
+nav.pages a.start { margin-left: .75rem; padding-left: .9rem; border-left: 1px solid var(--grey-2); }
+nav.pages a.history { margin-left: .75rem; padding-left: .9rem; border-left: 1px solid var(--grey-2); color: var(--grey-3); }
+.byline a.author { color: inherit; text-decoration-color: var(--grey-2); }
+nav.apparatus { margin: 3rem 0 0; padding-top: 1rem; border-top: 1px solid var(--grey-2); font-size: .92rem; }
+nav.apparatus ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+nav.apparatus li { padding: .35rem 0; }
+nav.apparatus a { font-weight: 600; text-decoration: none; }
+nav.apparatus .authors, nav.apparatus .id { display: block; color: var(--grey-4); font-size: .85rem; }
+nav.apparatus .id { font-family: var(--mono); font-size: .72rem; color: var(--grey-3); }
+/* authors index */
+p.az { font: 500 .85rem/1.8 var(--mono); }
+p.az a { margin-right: .55rem; text-decoration: none; }
+ul.authorlist { list-style: none; padding: 0; columns: 15rem; column-gap: 2rem; }
+ul.authorlist li { break-inside: avoid; padding: .15rem 0; }
+ul.authorlist .count { margin-left: .4rem; font: 400 .72rem var(--mono); color: var(--grey-3); }
+/* search: Pagefind's UI, in the journal's type and colour */
+#search { --pagefind-ui-font: inherit; --pagefind-ui-primary: var(--hot); --pagefind-ui-text: var(--ink);
+  --pagefind-ui-background: var(--paper); --pagefind-ui-border: var(--grey-2); --pagefind-ui-tag: var(--grey-1); }
+#lists-option { margin-top: 1rem; font-size: .9rem; color: var(--grey-4); }
+/* discover */
+ol.discover .count, ul.authorlist .count { margin-left: .4rem; font: 400 .72rem var(--mono); color: var(--grey-3); }
+ol.discover { columns: 1; }
+table.timeline th { text-align: left; vertical-align: top; padding: .45rem 1.25rem .45rem 0; font: 500 .85rem var(--mono); }
+table.timeline td { padding: .45rem 0; }
+table.timeline .theme { color: var(--grey-4); }
+table.timeline .count { font: 400 .72rem var(--mono); color: var(--grey-3); }
+ul.pairs { list-style: none; padding: 0; }
+ul.pairs li { padding: .45rem 0; border-bottom: 1px solid var(--grey-1); }
+ul.pairs .with { display: block; font-size: .8rem; color: var(--grey-3); margin: .1rem 0; }
+p.note { color: var(--grey-4); font-size: .9rem; }
+/* discover: reach, library, words, images */
+svg.spark { width: 6.4rem; height: 1.25rem; vertical-align: middle; }
+svg.spark rect { fill: var(--grey-3); }
+ol.reach svg.spark { display: block; margin-top: .2rem; }
+ol.reach .count { font-weight: 600; color: var(--ink); }
+ul.fields { list-style: none; padding: 0; max-width: 34rem; }
+ul.fields li { position: relative; padding: .25rem .4rem; margin: .15rem 0; }
+ul.fields .bar { position: absolute; inset: 0 auto 0 0; background: var(--grey-1); z-index: -1; }
+/* The library: one column, so opening a name never reflows the list (CSS
+ * columns did, and the hover jumped). The browser's own marker is replaced
+ * by a rank, the name, the count, and a +/- that cannot collide with them. */
+ol.library { list-style: none; padding: 0; max-width: 40rem; counter-reset: lib; }
+ol.library > li { counter-increment: lib; border-bottom: 1px solid var(--grey-1); }
+ol.library summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2rem 1fr auto 1.25rem;
+  align-items: baseline; gap: .5rem; padding: .35rem .25rem; }
+ol.library summary::-webkit-details-marker { display: none; }
+ol.library summary::before { content: counter(lib); font: 400 .72rem var(--mono); color: var(--grey-3); }
+ol.library summary::after { content: "+"; font: 400 .9rem var(--mono); color: var(--grey-3); text-align: right; }
+ol.library details[open] > summary::after { content: "\2212"; }
+ol.library summary:hover, ol.library summary:focus-visible { color: var(--hot); background: var(--hot-soft); outline: none; }
+ol.library summary:hover::after { color: var(--hot); }
+ol.library details ul { list-style: none; margin: 0; padding: .1rem 0 .6rem 2.5rem; font-size: .88rem; }
+ol.library details li { padding: .12rem 0; }
+ol.library .count, .periods .count, table.words .count { font: 400 .72rem var(--mono); color: var(--grey-3); }
+.periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.periods ol { padding-left: 1.4rem; font-size: .9rem; }
+table.words th { text-align: left; font-weight: 600; padding: .3rem 1rem .3rem 0; white-space: nowrap; }
+table.words td { padding: .3rem 1rem .3rem 0; vertical-align: middle; font-size: .9rem; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem; }
+.wall a { display: block; aspect-ratio: 1; overflow: hidden; background: var(--grey-1); }
+.wall img { width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+.wall a:hover img, .wall a:focus-visible img { transform: scale(1.04); }
+/* search: grouped results (papers, issues and editorials, lists) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#q { width: 100%; max-width: 40rem; font: inherit; font-size: 1.1rem; padding: .6rem .8rem;
+  border: 1px solid var(--grey-2); border-radius: 2px; background: var(--paper); color: var(--ink); }
+#q:focus { outline: 2px solid var(--hot); outline-offset: 1px; }
+section.group { margin-top: 2rem; }
+section.group .count { font: 400 .75rem var(--mono); color: var(--grey-3); margin-left: .3rem; }
+ol.results { list-style: none; padding: 0; max-width: 46rem; }
+ol.results li { padding: .6rem 0; border-bottom: 1px solid var(--grey-1); }
+ol.results a { font-weight: 600; text-decoration: none; }
+ol.results .authors { display: block; font-size: .88rem; color: var(--grey-4); }
+ol.results p { margin: .3rem 0 0; font-size: .9rem; color: var(--grey-4); }
+ol.results mark { background: var(--hot-soft); color: inherit; }
+section.group button { margin-top: .6rem; font: inherit; font-size: .85rem; background: none; border: 1px solid var(--grey-2);
+  padding: .3rem .7rem; cursor: pointer; color: var(--grey-4); }
+section.group button:hover { color: var(--hot); border-color: var(--hot); }
+/* author pages: after the journal */
+nav.apparatus.after h3 { font-size: .85rem; margin: 1rem 0 .3rem; color: var(--grey-4); }
+nav.apparatus.after ul.places { columns: 2 16rem; }
+nav.apparatus.after ul.places li { padding: .1rem 0; break-inside: avoid; }
+/* p5 pages: the map and the remix */
+.sketch { width: 100%; margin: 1rem 0; }
+.sketch canvas { display: block; max-width: 100%; }
+p.controls button { font: inherit; font-size: .85rem; padding: .3rem .8rem; background: none; cursor: pointer;
+  border: 1px solid var(--grey-2); color: var(--ink); margin-right: .4rem; }
+p.controls button:hover, p.controls button:focus-visible { border-color: var(--hot); color: var(--hot); }
+p.controls .count { font: 400 .72rem var(--mono); color: var(--grey-3); }
+/* the sketch's own container is what goes full screen */
+.sketch:fullscreen { background: #000; display: flex; align-items: center; justify-content: center; }
+/* the map: canvas and its panel, one full-screen unit */
+.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-areas: "bar bar" "map panel";
+  gap: 0 1.25rem; margin: 1rem 0; }
+.map-wrap .map-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: 0 0 .6rem; font-size: .88rem; }
+.map-wrap .map-bar input[type=search] { font: inherit; padding: .35rem .6rem; border: 1px solid var(--grey-2); background: var(--paper); color: var(--ink); min-width: 14rem; }
+.map-wrap .map-bar button { font: inherit; font-size: .85rem; padding: .3rem .8rem; background: none; cursor: pointer; border: 1px solid var(--grey-2); color: var(--ink); }
+.map-wrap .map-bar button:hover { border-color: var(--hot); color: var(--hot); }
+.map-wrap #map { grid-area: map; margin: 0; }
+#map-panel { grid-area: panel; max-height: 80vh; overflow-y: auto; font-size: .9rem; border-left: 1px solid var(--grey-2); padding-left: 1.25rem; }
+#map-panel h2 { font-size: 1.15rem; margin: .2rem 0 .4rem; }
+#map-panel h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--grey-4); margin: 1.2rem 0 .3rem; }
+#map-panel .kind, #map-panel .count { font: 400 .72rem var(--mono); color: var(--grey-3); }
+#map-panel .by { color: var(--grey-4); }
+#map-panel .opening { color: var(--grey-4); font-size: .85rem; }
+#map-panel ul, #map-panel ol { list-style: none; padding: 0; margin: 0; }
+#map-panel li { padding: .4rem 0; border-bottom: 1px solid var(--grey-1); }
+#map-panel button.go { all: unset; cursor: pointer; display: block; }
+#map-panel button.go .t { font-weight: 600; display: block; }
+#map-panel button.go .by { font-size: .8rem; display: block; }
+#map-panel button.go:hover .t, #map-panel button.go:focus-visible .t { color: var(--hot); text-decoration: underline; }
+#map-panel blockquote { margin: .3rem 0 0; padding-left: .6rem; border-left: 2px solid var(--hot); font-size: .8rem; color: var(--grey-4); }
+#map-panel .why { margin: .2rem 0 0; font: 400 .75rem var(--mono); color: var(--grey-3); }
+#map-panel .trail { font-size: .75rem; color: var(--grey-3); }
+#map-panel button.crumb { all: unset; cursor: pointer; color: var(--grey-4); text-decoration: underline; text-decoration-color: var(--grey-2); }
+#map-panel button.crumb:hover { color: var(--hot); }
+.map-wrap:fullscreen { background: var(--paper); padding: .75rem 1rem; margin: 0; grid-template-rows: auto 1fr; }
+.map-wrap:fullscreen #map-panel { max-height: none; }
+@media (max-width: 52rem) { .map-wrap { grid-template-columns: 1fr; grid-template-areas: "bar" "map" "panel"; }
+  #map-panel { border-left: 0; padding-left: 0; max-height: none; } }
+/* the map's period key */
+ul.map-key { display: flex; flex-wrap: wrap; gap: .3rem .9rem; list-style: none; padding: 0; margin: .8rem 0; font: 400 .72rem var(--mono); color: var(--grey-4); }
+ul.map-key li { border: 0 !important; padding: 0 !important; display: flex; align-items: center; gap: .35rem; }
+ul.map-key .sw { width: .7rem; height: .7rem; border-radius: 50%; opacity: .75; }
+/* full screen where the browser cannot (iPhone Safari): fill the window instead */
+.sketch-fill { position: fixed; inset: 0; z-index: 1000; margin: 0 !important; background: #000; overflow: auto; }
+.map-wrap.sketch-fill { background: var(--paper); padding: .5rem .75rem; }
+/* the remix's button sits above the sketch: pinned on top while it fills the window */
+p.controls:has(+ #remix.sketch-fill) #full { position: fixed; top: .75rem; right: .75rem; z-index: 1002; background: var(--paper); }

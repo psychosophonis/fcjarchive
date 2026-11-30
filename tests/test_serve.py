@@ -27,6 +27,7 @@ import serve  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
 LEGACY = os.path.join(os.path.dirname(ROOT), "source", "fibreculture-org")
+LISTS = os.path.join(os.path.dirname(ROOT), "fibreculture-history", "lists")
 HAVE = shutil.which("caddy") and os.path.isfile(os.path.join(SITE, "index.html"))
 needs_server = unittest.skipUnless(HAVE, "needs `caddy` on PATH and a built site/")
 
@@ -41,8 +42,9 @@ class TestTheServedArchive(unittest.TestCase):
             cls.port = s.getsockname()[1]
         legacy = LEGACY if os.path.isdir(LEGACY) else None
         cls.has_legacy = bool(legacy)
+        lists = LISTS if os.path.isdir(LISTS) else None
         text, cls.stats = serve.build(site_root=SITE, history_root=legacy,
-                                      legacy_dir=legacy, local_port=cls.port)
+                                      legacy_dir=legacy, lists_root=lists, local_port=cls.port)
         cls.tmp = tempfile.mkdtemp(prefix="fcj-serve-")
         path = os.path.join(cls.tmp, "Caddyfile")
         with open(path, "w", encoding="utf-8") as fh:
@@ -157,6 +159,12 @@ class TestTheServedArchive(unittest.TestCase):
         self.assertIn("noindex", r.getheader("X-Robots-Tag") or "")
         with open(os.path.join(SITE, "sitemap.xml"), encoding="utf-8") as fh:
             self.assertNotIn("/history/", fh.read())
+
+    @unittest.skipUnless(os.path.isfile(os.path.join(LISTS, "index.html")), "list archive not rendered here")
+    def test_the_list_archive_is_served_but_never_indexed(self):
+        status, _, r = self.get(serve.APEX, "/history/lists/")
+        self.assertEqual(status, 200)
+        self.assertIn("noindex", r.getheader("X-Robots-Tag") or "")
 
     @unittest.skipUnless(os.path.isdir(LEGACY), "legacy site not rescued here")
     def test_the_old_cms_and_its_credentials_are_never_served(self):

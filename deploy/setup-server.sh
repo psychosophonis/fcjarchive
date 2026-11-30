@@ -68,6 +68,26 @@ done
 say "site"
 python3 "$ARCHIVE/build/generate.py"
 
+say "search"
+# Pagefind, pinned: one static binary that writes the search indexes as plain
+# files. Checked against the release's published sha256 before it is used; a
+# copy is kept in source/tools/ in case the release ever disappears. If this
+# step fails the sites still serve; only search is missing.
+PAGEFIND_VERSION=1.6.0
+PAGEFIND_SHA256=20a992fd64af2ee4fbf39b99245a1135303b6813f79af7ac72a5e27247919b07
+PAGEFIND=/usr/local/bin/pagefind
+if ! "$PAGEFIND" --version 2>/dev/null | grep -q "$PAGEFIND_VERSION"; then
+  tgz=/tmp/pagefind.tgz
+  curl -fsSL -o "$tgz" "https://github.com/CloudCannon/pagefind/releases/download/v$PAGEFIND_VERSION/pagefind_extended-v$PAGEFIND_VERSION-x86_64-unknown-linux-musl.tar.gz"
+  echo "$PAGEFIND_SHA256  $tgz" | sha256sum -c --quiet
+  sudo tar -xzf "$tgz" -C /usr/local/bin pagefind_extended
+  sudo mv /usr/local/bin/pagefind_extended "$PAGEFIND"
+fi
+export PAGEFIND
+python3 "$ARCHIVE/build/search.py" || echo "journal search index NOT built" >&2
+[[ -d "$HISTORY/lists" ]] && { python3 "$ARCHIVE/build/search.py" --site "$HISTORY/lists" --glob '**/*.html' \
+  --out "$HISTORY/lists/pagefind" || echo "lists search index NOT built" >&2; }
+
 say "config ($MODE)"
 args=(--site-root "$ARCHIVE/site" --legacy-dir "$HISTORY/fibreculture.org")
 [[ "$MODE" == test ]] && args+=(--local 80)
@@ -76,7 +96,7 @@ caddy validate --config /tmp/Caddyfile.new --adapter caddyfile >/dev/null
 sudo install -m 0644 /tmp/Caddyfile.new /etc/caddy/Caddyfile
 
 # The caddy user only needs to READ the two trees.
-for d in "$ARCHIVE/site" "$HISTORY/fibreculture.org"; do
+for d in "$ARCHIVE/site" "$HISTORY/fibreculture.org" "$HISTORY/lists"; do
   sudo -u caddy test -r "$d/index.html" -o -r "$d/about.html" \
     || { echo "caddy cannot read $d" >&2; exit 1; }
 done

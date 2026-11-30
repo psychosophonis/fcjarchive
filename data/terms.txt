@@ -1,0 +1,40 @@
+# Words arriving: concept terms whose arrival in the journal the Discover page traces.
+# HAND-MAINTAINED (drafted by Claude 2026-11-30 for Mat to edit). One term per line;
+# variants after "|" count as the same term. Matched as whole words, any case,
+# in the papers' main text (not their reference lists).
+Web 2.0
+social media
+blog | blogs | blogging | blogosphere
+Wikipedia | wiki | wikis
+mobile media | mobile phone | mobile phones | smartphone | smartphones
+camera phone | camera phones
+precarity | precarious
+immaterial labour | immaterial labor
+creative industries
+affect | affective
+biopolitics | biopolitical | biopower
+multitude
+open source
+peer-to-peer | P2P
+platform | platforms
+algorithm | algorithms | algorithmic
+big data
+datafication
+smart city | smart cities
+surveillance
+meme | memes
+troll | trolls | trolling
+apps
+locative media
+ubiquitous computing | ubicomp
+Second Life
+hacktivism | hacktivist
+robot | robots | robotics
+Anthropocene
+cloud computing
+Facebook
+Twitter
+YouTube
+assemblage | assemblages
+new materialism | new materialist
+posthuman | posthumanism

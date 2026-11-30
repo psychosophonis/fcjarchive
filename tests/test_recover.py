@@ -95,11 +95,12 @@ class TestWhatToRecover(unittest.TestCase):
 
     def test_every_build_tool_but_recover_is_offline(self):
         """The boundary is worth asserting across the whole of `build/`, not
-        only for `extract.py`: `recover.py` is the one place network access is
-        allowed, and that is what makes everything else reproducible."""
+        only for `extract.py`: `recover.py` and `reach.py` (OpenAlex, 2026-11-30)
+        are the only places network access is allowed, both run deliberately and
+        never by a build, and that is what makes everything else reproducible."""
         build = os.path.join(ROOT, "build")
         for name in sorted(os.listdir(build)):
-            if not name.endswith(".py") or name == "recover.py":
+            if not name.endswith(".py") or name in ("recover.py", "reach.py"):
                 continue
             with open(os.path.join(build, name), encoding="utf-8") as fh:
                 source = fh.read()

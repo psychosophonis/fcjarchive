@@ -228,6 +228,10 @@ site/
   index.html                     journal front page, lists all issues
   issues/<n>/index.html          the issue EDITORIAL, then that issue's contents
   papers/<fcj-id>-<slug>/index.html
+  authors/index.html             every author A–Z
+  authors/<slug>/index.html      an author's papers
+  search/index.html              Pagefind search (index in search/pagefind/, built by search.py)
+  discover/index.html            most cited, issues through time, papers in conversation, most published
   media/<mirror-relative path>   hardlinked from content/, never copied
   assets/style.css               the whole design; one stylesheet, no per-issue themes
   assets/fonts/*.woff2           self-hosted, SIL OFL
@@ -479,6 +483,20 @@ report that looks complete and one that is.
       The address lives in `content/journal.md` as `archive_contact`, not in
       code and not in `content/pages/about.md`, which is regenerated. One
       declaration, rendered by `generate.py`.
+   **Voice and apparatus, amended 2026-11-30 (Mat).** The archive is no longer
+   only an archive: readability, navigation and discoverability now come
+   first. What the invariant bars is the archive's VOICE: prose of its own
+   (explainers, notes, banners, corrections notices). It does not bar
+   APPARATUS: links and lists generated from the journal's own metadata, the
+   furniture every journal platform adds: linked bylines, author pages, "cited
+   by in The Fibreculture Journal", related articles, search. Apparatus MUST
+   sit outside the article text, inside `<nav class="apparatus">` (or the site
+   header), and carry no sentence longer than its own label.
+   `tests/test_navigation.py` asserts both. The site FRAME (header row and
+   footer) may link the network's history: fibreculture.org, and the list
+   archive at `/history/lists/` ("List archive", after Discover, Authors and
+   Search; Mat, 2026-11-30). A paper's or issue's content (`<main>`) never
+   names the lists; searching them is opt-in, an unticked box on the search page.
 9. **Paragraph numbers stop at the end of the main text.** They are the
    citable unit; a numbered reference list implies a reference can be cited by
    paragraph.
@@ -694,10 +712,12 @@ archive exists to replace — and now returns 503.
 
 ### `recovered/` and provenance
 
-`build/recover.py` is **the only tool that touches the network and the only
-writer of `recovered/`.** `extract.py` must never import it, which
-`test_architecture.py` enforces: a build has to be reproducible offline from
-the mirror plus `recovered/`.
+`build/recover.py` is **the only writer of `recovered/`.** `extract.py` must
+never import it, which `test_architecture.py` enforces: a build has to be
+reproducible offline from the mirror plus `recovered/`. It is one of two tools
+that touch the network; the other is `build/reach.py` ("Discover"), which writes
+only `data/reach.json`. Neither runs in a build: each is run deliberately and
+its output committed.
 
 The tree mirrors the mirror's layout
 (`recovered/journal.fibreculture.org/images/melinda1.jpg`) and is committed,
@@ -873,9 +893,105 @@ every old URL in the map, so what it asserts is what a citation receives.
 
 ## Non-goals (deliberately excluded for now)
 
-Author pages, tag and category indexes: WordPress-generated, reconstructible
-later from `Paper` metadata, and not needed to read the journal. Excluded until
-there is a requirement for them.
+Tag and category indexes: WordPress-generated, and the papers carry no keyword
+metadata to rebuild them from. (Author pages were listed here until
+2026-11-30, when Mat gave the requirement: see "Navigation apparatus".)
+
+## Navigation apparatus
+
+Generated from `Paper` metadata; Invariant 8 ("Voice and apparatus") governs
+where it may appear.
+
+- **Authors.** `authors/index.html` lists every author A–Z; `authors/<slug>/`
+  lists their papers, with schema.org `Person` markup. Every byline name links
+  to its author page: the published byline is unchanged in text, only linked. A name spelt two ways in the metadata is one author only
+  through `generate.AUTHOR_ALIASES`, each entry declared with its reason (like
+  `extract.CORRECTIONS`): the metadata is left as published.
+- **After the journal** (author pages; Mat, 2026-11-30): what an author did
+  beyond the FCJ, from OpenAlex via `build/reach.py`: most cited and most
+  recent works (linked to DOI or publisher), places (institutions with
+  years), ideas (OpenAlex topics), ORCID and OpenAlex links. Matched EXACTLY:
+  only from the OpenAlex record of the author's own FCJ paper, where the
+  surname agrees within that paper; never by searching names. 141 authors
+  (2026-11-30); everyone else shows nothing. Labelled as OpenAlex estimates.
+- **Cited by in The Fibreculture Journal.** Under a paper's text, the FCJ
+  papers that cite it. A citation is a body that names the cited paper's FCJ
+  number, or quotes its full title (titles of 25 characters or fewer never
+  match: too generic). Measured 2026-11-30: 53 links among 35 papers.
+- **Related in The Fibreculture Journal.** Under a paper, up to three papers
+  nearest it by shared vocabulary, from `data/related-papers.tsv`, written by
+  `build/related.py` (separate: ~12 s, against the generator's ~1 s). Method
+  from `proofs/related-papers.py`, which survived: recall@5 0.50 against the
+  FCJ's own citations (kill line 0.30, chance 0.02); z >= 3.0, so 183 of 237
+  papers have related papers and the rest show none. No file: no block.
+- **Discover** (`discover/index.html`; replaced a first version 2026-11-30 at
+  Mat's request, "think more creatively"):
+  - *Reach beyond the journal*: citations by other works from OpenAlex
+    (`data/reach.json`, by `build/reach.py`: Google Scholar has no API and
+    forbids scraping). Matched by DOI, else a unique exact title inside the
+    FCJ's OpenAlex source: 131 of 237 papers (2026-11-30). Most cited, with
+    citations by year; still read (citations 2022–24); the fields citing the
+    journal. Labelled OpenAlex: counts run below Scholar's. Each paper page
+    also shows its count ("Cited elsewhere", apparatus).
+  - *The journal's library*: the first-named author of every reference-list
+    entry ("Surname, Given" at the entry's start), by the number of FCJ
+    papers citing them; top 10 per period (2003–08, 2009–13, 2014–19).
+  - *Words arriving*: terms from `data/terms.txt` (HAND-MAINTAINED; Claude's
+    draft for Mat to edit). An automatic search for emerging terms was tried
+    and failed (its top results were phrases like "game also"). Per term: the
+    share of each year's papers using it in their prose (URLs and reference
+    lists excluded, undated papers skipped) and its first paper.
+  - *Images* (`discover/images/`): every figure of 6 KB or more (smaller
+    files are icons and spacers), each opening its paper.
+  - *Map of the journal* (`discover/map/`, `assets/map.js`): after Mat's lost
+    Processing sketch. Issues on a ring in date order, papers round them,
+    translucent circles sized by words (area); citations solid, related
+    pairs faint. Navigable (Mat, 2026-11-30): select a paper or issue and a
+    panel explains it; every connection gives its reason (a citation: the
+    sentence in the citing paper's prose that names the cited author and
+    year, else its reference entry, marked; a related pair: the four words
+    the two share most distinctively, from `build/related.py`); follow
+    connections, with a trail back; find, filter (no zoom or pan: the whole
+    journal stays in view); *drift* follows
+    real links by itself. Colour separates neighbouring ISSUES (Mat: "I prefer juxtaposition"):
+    six hues cycled round the ring in an order that passed the colour-blind
+    checks in light and dark, the last issue in red so the ring closes on a
+    contrast; pink stays the interaction colour; the issue numbers, not the
+    colours, identify issues. `#p=<paper slug>` opens on that paper. Data:
+    `discover/map/data.json`.
+  - *Remix* (`discover/remix/`, `assets/remix.js`; Mat: "a VJ remix with
+    quotes and images juxtaposed and selectable … full screen", then "more
+    cut", "more layers", "rhythm and variation"): a collage of the journal's
+    figures as hard-edged panels in blend modes, no panning or zooming, on a
+    fixed 128 bpm. It alternates a BUILD (6–20 beats of quick grabs, one to
+    three words, on half or quarter beats) with a HOLD (one whole sentence
+    set large, its source beneath, 3.5–9 s by length). Sentences verbatim,
+    figures unaltered; a click holds the frame and lists every source.
+    Data: `discover/remix/data.json`.
+  - The map and the remix use p5.js 2.4.0, vendored in `assets/vendor/`
+    (pinned; source and sha256 in its README), on those two pages only: the
+    second and third exceptions to the no-JavaScript default, after search.
+    Without JavaScript each page points to the issues and the images. Full
+    screen takes the sketch's own container, never the page; script URLs
+    carry a fingerprint of their contents, so a changed sketch is never run
+    from a browser's cache.
+- **Search** (`search/index.html`): Pagefind 1.6.0, pinned, built by
+  `build/search.py` over `papers/` and `issues/` only, after `generate.py`.
+  The one page of the journal that runs JavaScript; without it the page
+  offers the issue list and the author index. The site header and footer
+  are excluded from the index (`data-pagefind-ignore`), or every page would
+  match every issue title. An UNTICKED box, "Also search the Fibreculture
+  lists", appears only when `/history/lists/pagefind/` answers at runtime, so
+  the journal builds, serves and searches without the lists.
+
+## Discovery metadata
+
+Beyond the Scholar and Dublin Core tags (Invariant 7), every paper page
+carries: schema.org `ScholarlyArticle` as JSON-LD (headline, authors,
+datePublished, isPartOf the periodical by ISSN, license, url); Open Graph
+`og:title`, `og:description`, `og:type=article`, `og:url`; and a meta
+description: the abstract, or else the paper's opening paragraph.
+`citation_pdf_url` points to the original PDF, or else the generated offprint.
 
 ## Verification
 
