@@ -1293,7 +1293,7 @@ def write_site(out_dir: str = SITE, content_dir: str = CONTENT) -> Report:
               "<h1>Map of the journal</h1>\n"
               '<p class="note">Every issue round the ring, in order; its papers round it, sized by their length. '
               'Solid lines are citations between papers, faint ones papers that share a vocabulary. Select a paper '
-              'to see why it connects, and follow the connections; <strong>Drift</strong> follows them for you.</p>\n'
+              'to see why it connects, and follow the connections; <strong>Drift</strong> follows them for you. Click an empty space to let go.</p>\n'
               '<div id="map-wrap" class="map-wrap">'
               '<div class="map-bar"><input id="map-find" type="search" placeholder="Find a paper or author" '
               'aria-label="Find a paper or author"> '

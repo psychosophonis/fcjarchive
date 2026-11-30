@@ -8,7 +8,8 @@
 // Processing's manner. Then (Mat, 2026-11-30) "how can we make it navigable
 // and the connections it makes explorable?":
 //
-//   select   click a paper or an issue: the panel beside the map explains it
+//   select   click a paper or an issue: the panel beside the map explains it;
+//            click empty map to let go of the selection and the trail
 //   reasons  each connection says why it exists: a citation shows the sentence
 //            in which one paper cites the other; a related pair, the words
 //            the two share most distinctively (build/related.py)
@@ -339,7 +340,7 @@ new p5((p) => {
   // "not sure zooming is necessary"): the whole journal stays in view.
   const inside = () => p.mouseX >= 0 && p.mouseY >= 0 && p.mouseX <= p.width && p.mouseY <= p.height;
   p.mouseMoved = () => {
-    if (!data || !inside()) { hovered = null; return; }
+    if (!data || coarse || !inside()) { hovered = null; return; }   // a tap is not a hover
     hovered = itemAt(p.mouseX, p.mouseY);
     p.cursor(hovered ? p.HAND : p.ARROW);
   };
@@ -347,7 +348,9 @@ new p5((p) => {
   // the map (which sticks to the top of the screen), so both stay in view.
   function chooseAt(sx, sy) {
     const it = itemAt(sx, sy);
-    if (!it) { return; }
+    // Empty map: let go of everything, the selection and the trail of pink
+    // links, which otherwise stayed for good (Mat: "some connections stick").
+    if (!it) { trail = []; select(null); return; }
     select(it);
     const mapBox = holder.getBoundingClientRect(), panelBox = panel.getBoundingClientRect();
     if (panelBox.top >= mapBox.bottom - 1 && getComputedStyle(holder).position === "sticky") {
@@ -355,6 +358,10 @@ new p5((p) => {
       panel.scrollTop = 0;
     }
   }
+
+  // Leaving the map ends the hover: mouseMoved stops firing once the pointer
+  // is off the canvas, and the last hovered paper's links stayed lit.
+  holder.addEventListener("mouseleave", () => { hovered = null; });
 
   p.mousePressed = () => {
     if (!data || !inside() || coarse) { return; }      // touch screens: the pointer handlers below

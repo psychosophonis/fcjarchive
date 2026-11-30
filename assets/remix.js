@@ -12,8 +12,9 @@
 //
 //   build      quick grabs (one to three words) and panel swaps, in one of
 //              four patterns: straight, accelerating, stutter, syncopated
-//   hold       one whole sentence set large over drifting panels
-//   flash      a short hold: a mid-size quote for a breath
+//   hold       one whole sentence set large, held for its reading time,
+//              while the panels behind it keep being cut and replaced
+//   flash      a shorter hold: a shorter sentence, mid-size
 //   breakdown  quiet: one big drifting image and a ticker
 //
 // Everything is the journal's own: figures unaltered (cropped, scaled, never
@@ -122,12 +123,17 @@ new p5((p) => {
       if (!texts.length) { texts = [fragment(), fragment()]; }
     } else if (kind === "hold" || kind === "flash") {
       // Half the time the sentence comes from a paper whose image is on screen.
-      const near = data.quotes.filter((q) => panels.some((pn) => pn.url === q.url));
-      quote = near.length && Math.random() < 0.5 ? pick(near) : pick(data.quotes);
-      quoteStart = now;
-      const words = quote.q.split(/\s+/).length;
+      // A flash takes one of the shorter sentences, so it can still be read.
       const long = kind === "hold";
-      section = {kind, end: now + (long ? Math.min(9000, Math.max(3500, words * 330)) : rnd(1200, 2000))};
+      const fits = long ? data.quotes : data.quotes.filter((q) => q.q.split(/\s+/).length <= 20);
+      const near = fits.filter((q) => panels.some((pn) => pn.url === q.url));
+      quote = near.length && Math.random() < 0.5 ? pick(near) : pick(fits.length ? fits : data.quotes);
+      quoteStart = now;
+      // Reading time, not a beat count: about 150 words a minute plus time to
+      // sit with it. 12 words stay ~8 s, 40 words ~19 s. Mat: "the main or full
+      // quotes need to give us enough time to read and sit in them".
+      const words = quote.q.split(/\s+/).length;
+      section = {kind, end: now + (long ? 3000 + words * 400 : 1500 + words * 300)};
       panels = Array.from({length: long ? 3 : 2}, () => panel(true));
       texts = [];
     } else {                                   // breakdown: one big drifting image and a ticker
@@ -154,6 +160,12 @@ new p5((p) => {
       if (Math.random() < 0.1) { flash = 1; }
       nextTick += PATTERNS[section.pattern](section.k++);
     } else {
+      // The quote stays put; behind it the backgrounds keep changing ("backgrounds
+      // can change while they do"): every four beats one panel is cut for a new one.
+      if (section.kind !== "breakdown" && beat % 4 === 0) {
+        panels[Math.floor(Math.random() * panels.length)] = panel(true);
+        if (Math.random() < 0.15) { ground = pick([[0, 0, 0], [0, 0, 0], PINK, [245, 245, 240]]); }
+      }
       nextTick += BEAT;                       // holds and breakdowns breathe on the beat
     }
     if (pool.length > 40) { pool.splice(0, 8); }

@@ -951,7 +951,9 @@ where it may appear.
     sentence in the citing paper's prose that names the cited author and
     year, else its reference entry, marked; a related pair: the four words
     the two share most distinctively, from `build/related.py`); follow
-    connections, with a trail back; find, filter. On a desktop no zoom or pan: the whole journal stays in view.
+    connections, with a trail back; a click or tap on empty map lets go of
+    the selection and the trail (Mat: "some connections stick"); hover ends
+    when the pointer leaves the map and touch never hovers; find, filter. On a desktop no zoom or pan: the whole journal stays in view.
     On touch screens only (Mat: "autozoom on the section touched … only on
     mobile"): the first tap zooms 2.6x there, later taps select, pinch zooms
     1–6x, one finger pans while zoomed, "Whole map" resets; at 1x a drag
@@ -969,8 +971,11 @@ where it may appear.
     journal's figures in blend modes, most drifting slowly, more in holds; a
     chain of sections, each with its own rhythm: BUILD (quick grabs of one to
     three words, in a straight, accelerating, stutter or syncopated pattern at
-    128 bpm), HOLD (one whole sentence large, 3.5–9 s), FLASH (a mid-size
-    quote for a breath), BREAKDOWN (one big drifting image and a ticker).
+    128 bpm), HOLD (one whole sentence large, held for its reading time,
+    3 s + 0.4 s a word, while the panels behind it change every four beats:
+    Mat, "enough time to read and sit in them … backgrounds can change"),
+    FLASH (a sentence of at most 20 words, mid-size, 1.5 s + 0.3 s a word),
+    BREAKDOWN (one big drifting image and a ticker).
     Sentences verbatim, figures unaltered; a click holds the frame and lists
     every source. Data: `discover/remix/data.json`.
   - The map and the remix use p5.js 2.4.0, vendored in `assets/vendor/`
